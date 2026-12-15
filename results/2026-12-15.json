@@ -342,6 +342,17 @@
    "state": "failed",
    "updated": "2026-12-15T08:32:29.035770Z"
   },
+  "2026-12-15_2026-12-08_facebook_photo1": {
+   "attempts": 1,
+   "claimed_at": "2026-12-15T08:38:47Z",
+   "error": null,
+   "error_code": null,
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-15T08:38:47.275027Z"
+  },
   "2026-12-15_2026-12-08_facebook_photo2": {
    "attempts": 1,
    "claimed_at": "2026-12-15T08:36:12Z",
