@@ -8,14 +8,17 @@
    "error_code": null,
    "first_sent_at": "2026-12-15T07:57:25Z",
    "ids": {
+    "platform_post_id": "17998256673026622",
     "zernio_post_id": "6b20f2e8359b392e50898389"
    },
+   "published_at": "2026-12-15T07:59:38.833Z",
    "retryable": null,
    "scheduled_for": "2026-12-15T02:54:49-05:00",
    "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-15T07:57:29.685862Z",
-   "url": null
+   "state": "published",
+   "updated": "2026-12-15T08:26:44.549223Z",
+   "url": "https://www.instagram.com/reel/Dg9i_nCT7Xg/",
+   "visibility": "public"
   }
  },
  "v": 1
