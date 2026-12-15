@@ -347,11 +347,22 @@
    "claimed_at": "2026-12-15T08:38:47Z",
    "error": null,
    "error_code": null,
-   "ids": {},
+   "ids": {
+    "asset_ids": [
+     "6b20fc98910b86d527413a2c",
+     "6b20fc98f786f678a591ce11",
+     "6b20fc99144183700c376af3",
+     "6b20fc9a58fdbd357e22b85b",
+     "6b20fc9b992efe7c43007c36",
+     "6b20fc9bd6931892e1e31b4e",
+     "6b20fc9c144183700c376af9",
+     "6b20fc9dd6931892e1e31b51"
+    ]
+   },
    "retryable": null,
-   "stage": "creating",
+   "stage": "uploading",
    "state": "claimed",
-   "updated": "2026-12-15T08:38:47.275027Z"
+   "updated": "2026-12-15T08:38:53.742569Z"
   },
   "2026-12-15_2026-12-08_facebook_photo2": {
    "attempts": 1,
