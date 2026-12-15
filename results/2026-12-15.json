@@ -315,12 +315,14 @@
    "ids": {
     "asset_ids": [
      "6b20fb07992efe7c43007abd"
-    ]
+    ],
+    "sent_due": "",
+    "sent_mode": "shareNow"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-15T08:32:08.124448Z"
+   "updated": "2026-12-15T08:32:09.313975Z"
   }
  },
  "v": 1
