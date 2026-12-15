@@ -118,6 +118,18 @@
    "updated": "2026-12-15T08:27:08.351509Z",
    "url": "https://www.youtube.com/watch?v=T2hgriU_0XE"
   },
+  "2026-12-15_2026-12-07_instagram_carousel": {
+   "attempts": 1,
+   "claimed_at": "2026-12-15T08:30:49Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-15T08:30:49Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-15T08:30:49.430869Z"
+  },
   "2026-12-15_2026-12-07_instagram_reel": {
    "attempts": 1,
    "claimed_at": "2026-12-15T08:30:42Z",
