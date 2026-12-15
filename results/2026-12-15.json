@@ -66,6 +66,18 @@
    "url": "https://www.instagram.com/reel/Dg9i_nCT7Xg/",
    "visibility": "public"
   },
+  "2026-12-15_2026-12-06_tiktok_video": {
+   "attempts": 1,
+   "claimed_at": "2026-12-15T08:30:34Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-15T08:30:34Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-15T08:30:34.663372Z"
+  },
   "2026-12-15_2026-12-06_youtube_short": {
    "attempts": 1,
    "claimed_at": "2026-12-15T08:27:01Z",
