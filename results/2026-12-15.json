@@ -308,9 +308,9 @@
    "url": null
   },
   "2026-12-15_2026-12-08_youtube_short": {
-   "attempts": 1,
+   "attempts": 0,
    "claimed_at": "2026-12-15T08:32:05Z",
-   "error": null,
+   "error": "Buffer limit reached: You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day.",
    "error_code": null,
    "ids": {
     "asset_ids": [
@@ -319,10 +319,10 @@
     "sent_due": "",
     "sent_mode": "shareNow"
    },
-   "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-15T08:32:09.313975Z"
+   "retryable": true,
+   "stage": "uploading",
+   "state": "failed",
+   "updated": "2026-12-15T08:32:10.550972Z"
   }
  },
  "v": 1
