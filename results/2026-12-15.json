@@ -124,11 +124,15 @@
    "error": null,
    "error_code": null,
    "first_sent_at": "2026-12-15T08:30:49Z",
-   "ids": {},
+   "ids": {
+    "zernio_post_id": "6b20faba3d39581609cfebc7"
+   },
    "retryable": null,
-   "stage": "creating",
-   "state": "claimed",
-   "updated": "2026-12-15T08:30:49.430869Z"
+   "scheduled_for": "2026-12-15T03:27:40-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-15T08:30:53.422308Z",
+   "url": null
   },
   "2026-12-15_2026-12-07_instagram_reel": {
    "attempts": 1,
