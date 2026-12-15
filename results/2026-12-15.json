@@ -222,14 +222,17 @@
    "error_code": null,
    "first_sent_at": "2026-12-15T08:30:46Z",
    "ids": {
+    "platform_post_id": "7719445535043669256",
     "zernio_post_id": "6b20fab74d178539ae6751bd"
    },
+   "published_at": "2026-12-15T08:31:51.339Z",
    "retryable": null,
    "scheduled_for": "2026-12-15T03:27:40-05:00",
    "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-15T08:30:48.124342Z",
-   "url": null
+   "state": "published",
+   "updated": "2026-12-15T08:35:43.997979Z",
+   "url": "https://www.tiktok.com/@mishkah_dawah/video/7719445535043669256",
+   "visibility": "public"
   },
   "2026-12-15_2026-12-07_youtube_short": {
    "attempts": 0,
