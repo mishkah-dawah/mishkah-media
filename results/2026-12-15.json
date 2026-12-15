@@ -165,6 +165,18 @@
    "state": "scheduled",
    "updated": "2026-12-15T08:30:48.124342Z",
    "url": null
+  },
+  "2026-12-15_2026-12-08_instagram_reel": {
+   "attempts": 1,
+   "claimed_at": "2026-12-15T08:30:54Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-15T08:30:54Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-15T08:30:54.784540Z"
   }
  },
  "v": 1
