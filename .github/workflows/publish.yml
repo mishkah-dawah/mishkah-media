@@ -62,8 +62,9 @@ jobs:
           git add results
           if ! git diff --cached --quiet; then
             git commit -q -m "publisher: results"
-            for i in 1 2 3; do git push -q && break; git pull --rebase --autostash -q; done
           fi
+          # also pushes any record the run committed but could not push (GitHub unreachable at the time)
+          for i in 1 2 3; do git push -q && break; git pull --rebase --autostash -q; done
       - name: Open, update or close the one "publisher" issue
         if: always()
         env:

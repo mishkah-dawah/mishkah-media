@@ -73,6 +73,10 @@ def iso(t):
     return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def iso_us(t):
+    return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
 def parse_time(s):
     s = s.strip()
     if s.endswith("Z"):
@@ -254,13 +258,39 @@ def validate_queue(q, day=None):
 
 
 # ---------------------------------------------------------------- ledger
+WEAK_STATES = ("claimed", "failed", "scheduled")
+OUTCOME_STATES = ("published", "scheduled", "needs_check", "failed", "expired", "cancelled")
+
+
+def _ts(rec):
+    try:
+        return parse_time((rec or {}).get("updated") or "1970-01-01T00:00:00Z")
+    except ValueError:
+        return parse_time("1970-01-01T00:00:00Z")
+
+
+def prefer(mine, disk):
+    """Which of two records of one job wins when the ledger is merged. `cancelled` always beats claimed/failed/scheduled
+    (the owner's word), but never a published fact. Otherwise the newer `updated` wins; a tie goes to the one on disk."""
+    ms, ds = mine.get("state"), disk.get("state")
+    if ds == "cancelled" and ms in WEAK_STATES:
+        return disk
+    if ms == "cancelled" and ds in WEAK_STATES:
+        return mine
+    return disk if _ts(disk) >= _ts(mine) else mine
+
+
 class Ledger:
-    """results/<day>.json. save() first syncs with the remote (git pull) and merges the file as it is on disk (per key, the
-    newer `updated` wins), then writes it and calls persist(message, path) (git commit + push in the workflow)."""
+    """results/<day>.json. save() merges the file as it is on disk (see prefer), writes it, then calls
+    persist(message, path): commit locally FIRST, then pull --rebase and push. A step that must be durable (a claim, a stage
+    marker before a publish call) raises PersistError if it could not be pushed; an outcome record (published, scheduled...)
+    never loses the local commit: the failure is logged and the next save or the workflow's last step pushes again.
+    refresh() = pull + merge, used right before a job is claimed."""
 
     def __init__(self, path, day, persist=None, sync=None):
         self.path, self.day, self.persist, self.sync = path, day, persist, sync
         self.data = {"v": 1, "day": day, "jobs": {}}
+        self.unpushed = False
         self._read_disk(merge=False)
 
     def _read_disk(self, merge=True):
@@ -274,8 +304,12 @@ class Ledger:
             return
         for k, r in disk["jobs"].items():
             mine = self.data["jobs"].get(k)
-            if mine is None or (r.get("updated") or "") > (mine.get("updated") or ""):
-                self.data["jobs"][k] = r
+            self.data["jobs"][k] = r if mine is None else prefer(mine, r)
+
+    def refresh(self):
+        if self.sync:
+            self.sync()
+        self._read_disk(merge=True)
 
     def get(self, key):
         return self.data["jobs"].get(key)
@@ -286,14 +320,15 @@ class Ledger:
         if ids:
             rec["ids"].update(ids)
         rec.update(fields)
-        rec["updated"] = iso(now())
-        self.save(message)
+        stamp, prev = now(), _ts(rec) if rec.get("updated") else None
+        if prev and stamp <= prev:
+            stamp = prev + dt.timedelta(microseconds=1)   # always strictly newer than our own earlier copy
+        rec["updated"] = iso_us(stamp)
+        self.save(message, durable=rec.get("state") not in OUTCOME_STATES)
         return rec
 
-    def save(self, message):
+    def save(self, message, durable=True):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        if self.sync:
-            self.sync()
         self._read_disk(merge=True)
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
@@ -301,7 +336,15 @@ class Ledger:
             f.write("\n")
         os.replace(tmp, self.path)
         if self.persist:
-            self.persist(message, self.path)
+            try:
+                self.persist(message, self.path)
+                self.unpushed = False
+            except PersistError as e:
+                self.unpushed = True
+                if durable:
+                    raise
+                log(f"  ledger saved and committed here but not pushed yet ({e}); it is pushed again later")
+            self._read_disk(merge=True)  # the pull may have brought in the owner's edits
 
 
 def _git(*a, cwd=None):
@@ -318,23 +361,26 @@ def git_sync(path=None):
 
 
 def git_persist(message, path):
-    """Commit and push one file; raises PersistError if it cannot be pushed (then nothing may be posted)."""
+    """Commit locally first, then pull --rebase and push (3 tries). The local commit is kept whatever happens to the push;
+    PersistError says it is not on GitHub yet."""
     cwd, name = os.path.dirname(path), os.path.basename(path)
     r = _git("git", "add", "--", name, cwd=cwd)
     if r.returncode:
         raise PersistError("git add failed: " + r.stderr.strip()[:200])
-    if _git("git", "diff", "--cached", "--quiet", cwd=cwd).returncode == 0:
-        return
-    r = _git("git", "commit", "-q", "-m", message, cwd=cwd)
-    if r.returncode:
-        raise PersistError("git commit failed: " + r.stderr.strip()[:200])
+    if _git("git", "diff", "--cached", "--quiet", cwd=cwd).returncode != 0:
+        r = _git("git", "commit", "-q", "-m", message, cwd=cwd)
+        if r.returncode:
+            raise PersistError("git commit failed: " + r.stderr.strip()[:200])
+    last = ""
     for i in range(3):
-        if _git("git", "push", "-q", cwd=cwd).returncode == 0:
+        p = _git("git", "push", "-q", cwd=cwd)
+        if p.returncode == 0:
             return
+        last = p.stderr.strip()[:150]
         if _git("git", "pull", "--rebase", "--autostash", "-q", cwd=cwd).returncode:
             _git("git", "rebase", "--abort", cwd=cwd)
-            raise PersistError("git pull --rebase conflicted after a rejected push")
-    raise PersistError("git push failed 3 times")
+            raise PersistError("pull --rebase conflicted; the record is committed here only: " + last)
+    raise PersistError("push failed 3 times; the record is committed here only: " + last)
 
 
 # ---------------------------------------------------------------- context
@@ -720,10 +766,26 @@ def cancel_job(root, day, key, env, persist=None, sync=None):
         if not ctx.zkey:
             raise ValueError("it was already sent to Zernio: set ZERNIO_API_KEY so it can be deleted there; nothing was changed")
         try:
-            zernio_call(ctx, "DELETE", f"/posts/{pid}")
+            _, _, d = zernio_call(ctx, "GET", f"/posts/{pid}")
         except ApiError as e:
             if e.status != 404:
-                raise ValueError(f"Zernio would not delete it ({e}); nothing was changed")
+                raise ValueError(f"could not look at the post on Zernio first ({e}); nothing was changed")
+            d = None
+        if d is not None:
+            post = d.get("post", d) if isinstance(d, dict) else {}
+            legs = post.get("platforms") or []
+            status = (legs[0].get("status") if legs else None) or post.get("status")
+            if status in ("failed", "cancelled"):
+                pid = None  # nothing left to delete
+            elif status not in ("pending", "scheduled"):
+                raise ValueError(f"on Zernio it is '{status}': it may be live or going out now. Look at the account and "
+                                 f"remove it there; nothing was changed")
+            if pid:
+                try:
+                    zernio_call(ctx, "DELETE", f"/posts/{pid}")
+                except ApiError as e:
+                    if e.status != 404:
+                        raise ValueError(f"Zernio would not delete it ({e}); nothing was changed")
     led.update(key, f"publisher: cancel {key}", state="cancelled", error=None, note="cancelled by the owner")
     return {"key": key, "state": "cancelled", "deleted_on_zernio": bool(pid)}
 
@@ -839,6 +901,11 @@ def run_job(ctx, job, led):
                    error=(rec or {}).get("error") or "too many attempts")
         bad(ctx, key, "failed")
         return
+    led.refresh()  # pull what the owner may have changed (a cancel) and look at this job's record again
+    cur = led.get(key)
+    if (cur or {}).get("state") != st:
+        log(f"  {key}: its record changed to {(cur or {}).get('state')} while the run was going; left for the next run")
+        return
     extra = {}
     if pf not in META:
         extra["first_sent_at"] = (rec or {}).get("first_sent_at") or iso(t)  # never moves: Zernio's 24 h key window runs from here
@@ -846,6 +913,9 @@ def run_job(ctx, job, led):
                claimed_at=(rec or {}).get("claimed_at") if st == "claimed" else iso(t),
                stage=(rec or {}).get("stage") or "creating", error=None, retryable=None, error_code=None, **extra)
     rec = led.get(key)
+    if rec["state"] != "claimed":  # the claim's own save pulled in a cancel
+        log(f"  {key}: cancelled by the owner; not posted")
+        return
     log(f"  {key}: posting (attempt {rec['attempts']})")
     try:
         if pf == "instagram":
