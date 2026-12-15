@@ -13,16 +13,25 @@ could publish; a claim left without a result is checked on the platform first an
         published). Zernio: ask its validation endpoint (no post is created). Nothing is written to the ledger.
   live  post for real
 
-Final split (owner, $0, no Meta API): this publisher posts INSTAGRAM (carousel, reel) and TIKTOK through Zernio (BACKEND below).
-Facebook gets the Instagram posts from Meta's own auto-share; YouTube stays on the Claude Duet list. The Meta Graph code is kept
-but unused: a Facebook job (or an Instagram job with INSTAGRAM_VIA=meta) without Meta secrets is `skipped_not_configured`
-(reported once, never red).
+Final split (owner, $0, no Meta API): this publisher posts INSTAGRAM (carousel, reel) and TIKTOK through Zernio, and FACEBOOK
+(Page: photos, reel) and YOUTUBE (Shorts) through Buffer (BACKEND below). The Claude Duet list is no longer needed. The Meta
+Graph code is kept but unused: it runs only with INSTAGRAM_VIA=meta / FACEBOOK_VIA=meta, and then a job without Meta secrets
+is `skipped_not_configured` (reported once, never red). A Buffer or Zernio job without its secrets is loud (`no_secrets`).
 
-Secrets (environment, never printed): ZERNIO_API_KEY, ZERNIO_INSTAGRAM_ACCOUNT, ZERNIO_TIKTOK_ACCOUNT (and ZERNIO_YOUTUBE_ACCOUNT
-if YouTube is ever listed here). Dormant Meta path only: META_PAGE_TOKEN, FB_PAGE_ID, IG_USER_ID. Optional: INSTAGRAM_VIA=meta,
+Secrets (environment, never printed): ZERNIO_API_KEY, ZERNIO_INSTAGRAM_ACCOUNT, ZERNIO_TIKTOK_ACCOUNT; BUFFER_API_KEY,
+BUFFER_FB_CHANNEL, BUFFER_YT_CHANNEL (channel ids; `post_queue.py buffer-channels` lists them) and optionally BUFFER_ORG_ID
+(found by itself when the account has one organization). Dormant: META_PAGE_TOKEN, FB_PAGE_ID, IG_USER_ID,
+ZERNIO_YOUTUBE_ACCOUNT. Optional: INSTAGRAM_VIA / FACEBOOK_VIA / YOUTUBE_VIA (meta|zernio|buffer: change a platform's backend),
 META_GRAPH_VERSION (default v24.0), PUBLISH_GIT=1 (commit + push the ledger itself).
+
+Buffer (free plan: 3 channels, 10 scheduled posts per channel, 150 requests / 15 min, 600 / day, 1,000 / channel / month): GraphQL
+at https://api.buffer.com, media first through https://uploads.buffer.com/uploads/url (the `url` field of createPost assets is
+deprecated since 14 Dec 2026), then `createPost` (customScheduled with dueAt, or shareNow when it is already time; always
+schedulingType automatic). Buffer has no idempotency key: a claimed job at stage `publishing` is looked up on Buffer first
+and, if not found, becomes needs_check. Nothing calls Buffer on a run where no Buffer job is due.
 """
 import argparse
+import base64
 import datetime as dt
 import json
 import os
@@ -38,6 +47,9 @@ from zoneinfo import ZoneInfo
 NY = ZoneInfo("America/New_York")
 GRAPH_VERSION_DEFAULT = "v24.0"  # Meta retires old versions after ~2 years: bump when a run reports a version error
 ZERNIO_BASE = "https://api.zernio.com/v2"
+BUFFER_API = "https://api.buffer.com"
+BUFFER_UPLOAD = "https://uploads.buffer.com/uploads/url"
+BUFFER_UPLOAD_FILE = "https://uploads.buffer.com/uploads"
 MEDIA_RE = re.compile(r"^https://raw\.githubusercontent\.com/mishkahdawah/mishkah-media/[0-9a-f]{40}/\S+$")
 PLATFORMS = ("instagram", "facebook", "tiktok", "youtube")
 TYPES = {
@@ -47,11 +59,15 @@ TYPES = {
     "youtube": ("short", "video"),
 }
 META = ("instagram", "facebook")   # platforms the (dormant) Meta Graph code can post to
-# Which backend posts each platform. Explicit on purpose: Instagram -> Zernio by default (INSTAGRAM_VIA=meta switches it to the
-# dormant Graph code); Facebook only has the Graph path, so without Meta secrets its jobs are skipped_not_configured.
-BACKEND = {"instagram": "zernio", "facebook": "meta", "tiktok": "zernio", "youtube": "zernio"}
+# Which backend posts each platform. Explicit on purpose. <PLATFORM>_VIA=meta|zernio|buffer in the environment switches one platform
+# (INSTAGRAM_VIA=meta, FACEBOOK_VIA=meta turn the dormant Graph code on; YOUTUBE_VIA=zernio puts YouTube back on Zernio).
+BACKEND = {"instagram": "zernio", "facebook": "buffer", "tiktok": "zernio", "youtube": "buffer"}
+BACKENDS = ("meta", "zernio", "buffer")
 LATE_MIN = 90              # a job later than this after its due time is expired, never posted (owner rule)
-ZERNIO_AHEAD_MIN = 60      # an Instagram/TikTok/YouTube job is sent to Zernio only when due is this close (so a removed job is cancelled)
+ZERNIO_AHEAD_MIN = 60      # a Zernio or Buffer job is sent only when due is this close (so a removed job is cancelled)
+BUFFER_QUEUE_MAX = 10      # Buffer free plan: scheduled posts per channel at one time (never more are made)
+BUFFER_SOON_MIN = 3        # due less than this far ahead (or past): Buffer's shareNow instead of customScheduled
+BUFFER_PENDING = ("scheduled", "sending", "needs_approval")
 TRIES = 3                  # HTTP tries on 5xx / 429
 MAX_ATTEMPTS = 3           # runs that may claim the same job
 BACKOFF = 2.0
@@ -62,11 +78,12 @@ IG_CAPTION_MAX = 2200
 TIKTOK_CAPTION_MAX = 2200
 YT_TITLE_MAX = 100
 YT_DESC_MAX = 5000         # BYTES (utf-8), YouTube's limit
-FB_CAPTION_MAX = 60000
+FB_CAPTION_MAX = 5000      # Buffer's Facebook limit, in UTF-16 units (emoji count 2); the dormant Meta path took 60000
 IG_CAROUSEL_MAX = 20       # Zernio's carousel limit (JPEG or PNG, 8 MB each). The dormant Meta path only took 10.
 
 SECRET_NAMES = ("META_PAGE_TOKEN", "FB_PAGE_ID", "IG_USER_ID", "ZERNIO_API_KEY", "ZERNIO_INSTAGRAM_ACCOUNT",
-                "ZERNIO_TIKTOK_ACCOUNT", "ZERNIO_YOUTUBE_ACCOUNT")
+                "ZERNIO_TIKTOK_ACCOUNT", "ZERNIO_YOUTUBE_ACCOUNT", "BUFFER_API_KEY", "BUFFER_ORG_ID", "BUFFER_FB_CHANNEL",
+                "BUFFER_YT_CHANNEL")
 _secrets = []
 
 
@@ -80,6 +97,15 @@ def sleep(s):
 
 def iso(t):
     return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def iso_ms(t):
+    return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def u16(s):
+    """Length in UTF-16 code units (how Buffer, YouTube and Facebook count)."""
+    return len((s or "").encode("utf-16-le")) // 2
 
 
 def iso_us(t):
@@ -137,6 +163,11 @@ def http_request(method, url, headers=None, body=None, timeout=120):
 
 def _error_fields(data, status):
     e = data.get("error") if isinstance(data, dict) else None
+    if isinstance(data, dict) and isinstance(data.get("errors"), list) and data["errors"]:   # GraphQL (Buffer)
+        g = data["errors"][0] if isinstance(data["errors"][0], dict) else {}
+        return (g.get("extensions") or {}).get("code"), str(g.get("message") or "")[:300], False
+    if isinstance(e, str):                                                                      # Buffer uploads: {"error": "..."}
+        return None, e[:300], False
     if isinstance(e, dict):
         return e.get("code"), str(e.get("message") or e.get("error_user_msg") or "")[:300], bool(e.get("is_transient"))
     if isinstance(data, dict) and data.get("message"):
@@ -232,8 +263,8 @@ def validate_job(j, day=None):
     cap = j.get("caption") or ""
     if pf in ("instagram", "facebook", "tiktok") and not cap:
         p.append("caption is empty")
-    if pf == "facebook" and len(cap) > FB_CAPTION_MAX:
-        p.append(f"Facebook caption {len(cap)} > {FB_CAPTION_MAX}")
+    if pf == "facebook" and u16(cap) > FB_CAPTION_MAX:
+        p.append(f"Facebook caption {u16(cap)} > {FB_CAPTION_MAX} (UTF-16 units)")
     if pf == "instagram" and len(cap) > IG_CAPTION_MAX:
         p.append(f"Instagram caption {len(cap)} > {IG_CAPTION_MAX}")
     if pf == "tiktok" and len(cap) > TIKTOK_CAPTION_MAX:
@@ -242,8 +273,8 @@ def validate_job(j, day=None):
         title = j.get("title") or ""
         if not title:
             p.append("YouTube title is empty")
-        if len(title) > YT_TITLE_MAX:
-            p.append(f"YouTube title {len(title)} > {YT_TITLE_MAX}")
+        if u16(title) > YT_TITLE_MAX:
+            p.append(f"YouTube title {u16(title)} > {YT_TITLE_MAX}")
         desc = j.get("description") or ""
         if len(desc.encode("utf-8")) > YT_DESC_MAX:
             p.append(f"YouTube description is {len(desc.encode('utf-8'))} bytes > {YT_DESC_MAX}")
@@ -405,22 +436,42 @@ class Ctx:
         self.zkey = env.get("ZERNIO_API_KEY", "")
         self.zaccount = {"instagram": env.get("ZERNIO_INSTAGRAM_ACCOUNT", ""), "tiktok": env.get("ZERNIO_TIKTOK_ACCOUNT", ""),
                          "youtube": env.get("ZERNIO_YOUTUBE_ACCOUNT", "")}
-        # Instagram goes through Zernio (owner's final split). INSTAGRAM_VIA=meta switches the dormant Graph API code back on.
-        self.backend = dict(BACKEND, instagram=(env.get("INSTAGRAM_VIA") or BACKEND["instagram"]).lower())
+        self.bkey = env.get("BUFFER_API_KEY", "")
+        self.borg = env.get("BUFFER_ORG_ID", "")
+        self.bchannel = {"facebook": env.get("BUFFER_FB_CHANNEL", ""), "youtube": env.get("BUFFER_YT_CHANNEL", "")}
+        # Owner's final split: Instagram + TikTok through Zernio, Facebook + YouTube through Buffer. <PLATFORM>_VIA=meta|zernio|buffer
+        # switches one platform (INSTAGRAM_VIA=meta / FACEBOOK_VIA=meta turn the dormant Graph API code on).
+        self.backend = dict(BACKEND)
+        for pf in PLATFORMS:
+            via = (env.get(pf.upper() + "_VIA") or "").strip().lower()
+            if via:
+                if via not in BACKENDS:
+                    raise ValueError(f"{pf.upper()}_VIA={via!r}: use one of {', '.join(BACKENDS)}")
+                self.backend[pf] = via
         self.meta_stopped = False
+        self.buffer_stopped = False   # Buffer refused the key (or the rate limit) this run: no more Buffer calls
+        self.buffer_checked = {}      # platform -> True once its channel was looked at this run
         self.bad = []   # (key, state) of jobs that failed / need a look this run
         for n in SECRET_NAMES:
             if env.get(n) and env[n] not in _secrets:
                 _secrets.append(env[n])
 
     def is_meta(self, platform):
-        """True for a platform posted through the Meta Graph API (Facebook always; Instagram only if INSTAGRAM_VIA=meta)."""
+        """True for a platform posted through the Meta Graph API (only with INSTAGRAM_VIA=meta / FACEBOOK_VIA=meta)."""
         return self.backend[platform] == "meta"
 
+    def is_zernio(self, platform):
+        return self.backend[platform] == "zernio"
+
+    def is_buffer(self, platform):
+        return self.backend[platform] == "buffer"
+
     def has_secrets(self, platform):
+        if self.is_buffer(platform):
+            return bool(self.bkey and self.bchannel.get(platform))
         if platform == "instagram" and self.is_meta(platform):
             return bool(self.meta_token and self.ig_user)
-        if platform == "facebook":
+        if platform == "facebook" and self.is_meta(platform):
             return bool(self.meta_token and self.fb_page)
         return bool(self.zkey and self.zaccount.get(platform))
 
@@ -789,6 +840,28 @@ def cancel_job(root, day, key, env, persist=None, sync=None):
         return {"key": key, "state": "cancelled", "note": "already cancelled"}
     if st in ("published", "needs_check") or (st == "claimed" and rec.get("stage") == "publishing"):
         raise ValueError(f"{key} is {st}: it may be live. Look at the account and remove it there; nothing was changed")
+    bid = ((rec or {}).get("ids") or {}).get("buffer_post_id")
+    if bid:
+        if not ctx.bkey:
+            raise ValueError("it was already sent to Buffer: set BUFFER_API_KEY so it can be deleted there; nothing was changed")
+        try:
+            post = buffer_gql(ctx, Q_POST, {"input": {"id": bid}}).get("post") or {}
+        except ApiError as e:
+            if e.code != "NOT_FOUND":
+                raise ValueError(f"could not look at the post on Buffer first ({e}); nothing was changed")
+            post = None
+        if post is not None:
+            status = post.get("status")
+            if status in ("scheduled", "draft", "needs_approval"):
+                try:
+                    buffer_delete(ctx, bid)
+                except ApiError as e:
+                    raise ValueError(f"Buffer would not delete it ({e}); nothing was changed")
+            elif status != "error":
+                raise ValueError(f"on Buffer it is '{status}': it may be live or going out now. Look at the account and "
+                                 f"remove it there; nothing was changed")
+        led.update(key, f"publisher: cancel {key}", state="cancelled", error=None, note="cancelled by the owner")
+        return {"key": key, "state": "cancelled", "deleted_on_buffer": post is not None and post.get("status") != "error"}
     pid = ((rec or {}).get("ids") or {}).get("zernio_post_id")
     if pid:
         if not ctx.zkey:
@@ -818,17 +891,347 @@ def cancel_job(root, day, key, env, persist=None, sync=None):
     return {"key": key, "state": "cancelled", "deleted_on_zernio": bool(pid)}
 
 
+# ---------------------------------------------------------------- Buffer (Facebook Page, YouTube Shorts)
+BUFFER_RETRY_CODES = ("RATE_LIMIT_EXCEEDED", "UNEXPECTED")
+BUFFER_STOP_CODES = ("UNAUTHORIZED", "FORBIDDEN", "RATE_LIMIT_EXCEEDED")   # the key is refused / used up: no more Buffer calls this run
+BUFFER_ASSET_WAIT = 60     # seconds a run waits for Buffer to process uploaded media before carrying on next run
+YT_CATEGORY = "27"         # Education
+
+Q_ACCOUNT = "query Account { account { organizations { id name } } }"
+Q_CHANNELS = ("query Channels($input: ChannelsInput!) { channels(input: $input) "
+              "{ id name displayName service isLocked isDisconnected isQueuePaused } }")
+Q_CHANNEL = ("query Channel($input: ChannelInput!) { channel(input: $input) "
+             "{ id name service isLocked isDisconnected isQueuePaused } }")
+Q_ASSETS = "query Assets($input: AssetsInput!) { assets(input: $input) { edges { node { id status } } } }"
+POST_FIELDS = "id status text dueAt createdAt sentAt externalLink error { message }"
+Q_POSTS = "query Posts($input: PostsInput!, $first: Int) { posts(input: $input, first: $first) { edges { node { %s } } } }" % POST_FIELDS
+Q_POST = "query Post($input: PostInput!) { post(input: $input) { %s } }" % POST_FIELDS
+Q_CREATE = ("mutation CreatePost($input: CreatePostInput!) { createPost(input: $input) { __typename "
+            "... on PostActionSuccess { post { %s } } ... on MutationError { message } } }" % POST_FIELDS)
+Q_DELETE = ("mutation DeletePost($input: DeletePostInput!) { deletePost(input: $input) { __typename "
+            "... on DeletePostSuccess { id } ... on MutationError { message } } }")
+
+
+def buffer_gql(ctx, query, variables=None, retry=True):
+    """One GraphQL call to Buffer; returns `data`. Buffer answers HTTP 200 even for errors, so the body is read. retry=False is for
+    createPost: Buffer has no idempotency key, so an unclear answer is never repeated (ApiError.ambiguous=True)."""
+    headers = {"Authorization": "Bearer " + ctx.bkey, "Content-Type": "application/json", "Accept": "application/json"}
+    body = json.dumps({"query": query, "variables": variables or {}}).encode()
+    last = None
+    for attempt in range(1, TRIES + 1):
+        try:
+            status, _, data = request_json("buffer", "POST", BUFFER_API, headers, body, retry_5xx=retry)
+        except ApiError as e:
+            if e.status in (401, 403) and not e.code:
+                raise ApiError(e.status, "UNAUTHORIZED", e.message)
+            raise
+        errs = data.get("errors") if isinstance(data, dict) else None
+        if not errs:
+            return (data or {}).get("data") or {}
+        g = errs[0] if isinstance(errs[0], dict) else {}
+        code, msg = (g.get("extensions") or {}).get("code"), str(g.get("message") or "")[:300]
+        last = ApiError(status, code, msg, retryable=code in BUFFER_RETRY_CODES, ambiguous=code == "UNEXPECTED")
+        log(f"  buffer graphql error code={code} msg={msg[:160]} (try {attempt}/{TRIES})")
+        if retry and last.retryable and attempt < TRIES:
+            sleep(BACKOFF * (2 ** (attempt - 1)))
+            continue
+        raise last
+    raise last
+
+
+def buffer_org(ctx):
+    """Organization id: BUFFER_ORG_ID, else the account's only organization (looked up once per run)."""
+    if not ctx.borg:
+        orgs = (buffer_gql(ctx, Q_ACCOUNT).get("account") or {}).get("organizations") or []
+        if len(orgs) != 1:
+            raise ApiError(400, "no_org", f"the Buffer account has {len(orgs)} organizations: set BUFFER_ORG_ID "
+                                          "(post_queue.py buffer-channels lists them)")
+        ctx.borg = orgs[0]["id"]
+    return ctx.borg
+
+
+def buffer_mutation(ctx, query, variables, field):
+    """A mutation that must not be repeated blindly. Typed errors (LimitReachedError, InvalidInputError...) become ApiError with
+    the type name as code; none of them is ambiguous: Buffer said no."""
+    res = buffer_gql(ctx, query, variables, retry=False).get(field) or {}
+    t = res.get("__typename")
+    if t in ("PostActionSuccess", "DeletePostSuccess") or (t is None and ("post" in res or "id" in res)):
+        return res
+    raise ApiError(200, t or "MutationError", str(res.get("message") or "Buffer refused the request")[:300], retryable=False)
+
+
+def buffer_upload(ctx, url):
+    """Media first (the createPost `url` field is deprecated): Buffer downloads the public link and returns an asset id.
+    Returns (asset_id, ready). 200 = ready, 202 = still processing. 422 (the site refused Buffer) falls back to sending the bytes."""
+    name = url.split("?")[0].rsplit("/", 1)[-1]
+    headers = {"Authorization": "Bearer " + ctx.bkey, "Content-Type": "application/json", "Accept": "application/json",
+               "Prefer": "wait=30"}
+    body = json.dumps({"url": url, "metadata": {"name": name, "organizationId": buffer_org(ctx)}}).encode()
+    try:
+        status, _, d = request_json("buffer", "POST", BUFFER_UPLOAD, headers, body, timeout=120)
+    except ApiError as e:
+        if e.status != 422:
+            raise
+        log(f"  Buffer could not fetch {name} ({e.message[:80]}); uploading the bytes instead")
+        return buffer_upload_bytes(ctx, url, name)
+    return _asset_answer(status, d)
+
+
+def _asset_answer(status, d):
+    aid = d.get("id") if isinstance(d, dict) else None
+    if not aid:
+        raise ApiError(status, "no_asset_id", "Buffer answered an upload without an asset id", retryable=True)
+    return aid, (d.get("status") or "ready") == "ready" and status != 202
+
+
+def buffer_upload_bytes(ctx, url, name):
+    """Fallback: download the file ourselves and send it in one request (Buffer: files up to 100 MB)."""
+    status, _, blob = http_request("GET", url, {}, None, 300)
+    if status != 200 or not blob:
+        raise ApiError(status, "download", "could not download the file to upload it", retryable=True)
+    b64 = lambda s: base64.b64encode(s.encode()).decode()
+    headers = {"Authorization": "Bearer " + ctx.bkey, "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream",
+               "Upload-Length": str(len(blob)), "Upload-Metadata": f"filename {b64(name)},organizationId {b64(buffer_org(ctx))}"}
+    st, _, d = request_json("buffer", "POST", BUFFER_UPLOAD_FILE, headers, blob, timeout=600)
+    return _asset_answer(st, d)
+
+
+def buffer_asset_status(ctx, ids):
+    d = buffer_gql(ctx, Q_ASSETS, {"input": {"organizationId": buffer_org(ctx), "ids": list(ids)}})
+    return {e["node"]["id"]: e["node"].get("status") for e in (d.get("assets") or {}).get("edges") or []}
+
+
+def buffer_get_assets(ctx, job, saved, save=None):
+    """Make sure every media file of the job is an asset on Buffer and processed. `saved` = asset ids from an earlier run
+    (None = not uploaded). save(ids) is called after uploading so a later run does not upload again. Returns (ids, ready)."""
+    n = len(job["media"])
+    assets = list(saved) if saved and len(saved) == n else [None] * n
+    ready = [False] * n
+    if all(assets):
+        st = buffer_asset_status(ctx, assets)
+        for i, a in enumerate(assets):
+            if st.get(a) == "ready":
+                ready[i] = True
+            elif st.get(a) != "processing":
+                assets[i] = None          # failed or gone: upload it again
+    uploaded = False
+    for i, u in enumerate(job["media"]):
+        if assets[i] is None:
+            assets[i], ready[i] = buffer_upload(ctx, u)
+            uploaded = True
+    if uploaded and save:
+        save(assets)
+    waited = 0
+    while not all(ready):
+        if waited >= BUFFER_ASSET_WAIT:
+            return assets, False
+        sleep(POLL_INTERVAL)
+        waited += POLL_INTERVAL
+        st = buffer_asset_status(ctx, assets)
+        for i, a in enumerate(assets):
+            if st.get(a) == "ready":
+                ready[i] = True
+            elif st.get(a) not in ("processing", None):
+                bad_file = job["media"][i].rsplit("/", 1)[-1]
+                assets[i] = None
+                if save:
+                    save(assets)
+                raise ApiError(422, "asset_failed", f"Buffer could not process {bad_file}", retryable=True)
+    return assets, True
+
+
+def buffer_input(ctx, job, assets, send_now=False, draft=False):
+    """The createPost input. Facebook: all images in one post (photo), or one video as a Reel; YouTube: a public Short, not for kids.
+    Always schedulingType automatic (a reminder post would show 'sent' without being live)."""
+    pf, t = job["platform"], job["type"]
+    kind = "image" if t == "photo" else "video"
+    inp = {"channelId": ctx.bchannel[pf], "schedulingType": "automatic", "assets": [{kind: {"id": a}} for a in assets]}
+    if pf == "facebook":
+        inp["text"] = job["caption"]
+        inp["metadata"] = {"facebook": {"type": "reel" if t == "reel" else "post"}}
+    else:
+        inp["text"] = job.get("description") or ""
+        inp["metadata"] = {"youtube": {"title": job["title"], "categoryId": YT_CATEGORY, "privacy": "public",
+                                       "madeForKids": False, "embeddable": True, "notifySubscribers": True,
+                                       "isAiGenerated": False, "type": "short" if t == "short" else "regularVideo"}}
+    if draft:
+        inp.update(mode="addToQueue", saveToDraft=True)       # a draft: never published, posting limits are not checked
+    elif send_now:
+        inp["mode"] = "shareNow"
+    else:
+        inp.update(mode="customScheduled", dueAt=iso_ms(parse_time(job["due"])))
+    return inp
+
+
+def buffer_posts(ctx, platform, statuses=None, since=None, first=25):
+    filt = {"channelIds": [ctx.bchannel[platform]]}
+    if statuses:
+        filt["status"] = list(statuses)
+    if since:
+        filt["createdAt"] = {"start": iso_ms(since)}
+    inp = {"organizationId": buffer_org(ctx), "filter": filt, "sort": [{"field": "createdAt", "direction": "desc"}]}
+    d = buffer_gql(ctx, Q_POSTS, {"input": inp, "first": first})
+    return [e["node"] for e in (d.get("posts") or {}).get("edges") or []]
+
+
+def buffer_channel_problem(ctx, pf):
+    """None when the channel is the right kind and usable (looked at once per platform per run)."""
+    if ctx.buffer_checked.get(pf):
+        return None
+    c = buffer_gql(ctx, Q_CHANNEL, {"input": {"id": ctx.bchannel[pf]}}).get("channel") or {}
+    if c.get("service") != pf:
+        return f"BUFFER channel {ctx.bchannel[pf]} is a {c.get('service')} channel, not {pf}: fix the secret"
+    if c.get("isLocked") or c.get("isDisconnected"):
+        return f"the Buffer {pf} channel is {'locked' if c.get('isLocked') else 'disconnected'}: reconnect it in Buffer"
+    ctx.buffer_checked[pf] = True
+    return None
+
+
+def buffer_find(ctx, job, since, sent_due=None):
+    """An earlier createPost that may have gone through: same channel, made after the claim, same text (an empty YouTube description
+    falls back to the due time we sent). Drafts never count."""
+    want = norm(job["caption"] if job["platform"] == "facebook" else job.get("description"))
+    due = parse_time(sent_due) if sent_due else None
+    for p in buffer_posts(ctx, job["platform"], since=since - dt.timedelta(minutes=2)):
+        if p.get("status") == "draft" or norm(p.get("text")) != want:
+            continue
+        if want or (due and p.get("dueAt") and _in_window(p["dueAt"], due, due)):
+            return p
+    return None
+
+
+def buffer_record(ctx, job, led, post, note=None):
+    key, st, pid = job["key"], post.get("status"), post.get("id")
+    extra = {"note": note} if note else {}
+    if st == "sent":
+        led.update(key, f"publisher: {key} published", state="published", ids={"buffer_post_id": pid},
+                   url=post.get("externalLink"), published_at=post.get("sentAt") or iso(now()), error=None, stage="done", **extra)
+        log(f"  {key}: published {post.get('externalLink')}")
+    elif st == "error":
+        msg = (post.get("error") or {}).get("message") or "Buffer could not publish it"
+        led.update(key, f"publisher: {key} failed on Buffer", state="failed", retryable=False, ids={"buffer_post_id": pid},
+                   error=f"buffer: {str(msg)[:250]}", stage="uploading", **extra)
+        bad(ctx, key, "failed")
+        log(f"  {key}: FAILED on Buffer: {msg}")
+    else:
+        led.update(key, f"publisher: {key} sent to Buffer", state="scheduled", ids={"buffer_post_id": pid},
+                   scheduled_for=job["due"], error=None, stage="sent", **extra)
+        log(f"  {key}: on Buffer ({pid}) status {st}")
+
+
+def buffer_refresh(ctx, job, led, rec):
+    """After the due time: ask Buffer what became of the post (sent: record the link; error: failed). One request, none before."""
+    pid = (rec.get("ids") or {}).get("buffer_post_id")
+    key = job["key"]
+    due = parse_time(job["due"])
+    if not pid or due + dt.timedelta(minutes=2) > now():
+        return
+    try:
+        post = buffer_gql(ctx, Q_POST, {"input": {"id": pid}}).get("post") or {}
+    except ApiError as e:
+        if e.code != "NOT_FOUND":
+            raise
+        led.update(key, f"publisher: {key} needs a check", state="needs_check",
+                   error="the post is no longer on Buffer (deleted there?): look at the Facebook/YouTube account")
+        bad(ctx, key, "needs_check")
+        return
+    if post.get("status") in ("sent", "error"):
+        buffer_record(ctx, job, led, post)
+    elif now() > due + dt.timedelta(minutes=LATE_MIN):
+        bad(ctx, key, "late")
+        log(f"  {key}: still {post.get('status')} on Buffer {LATE_MIN}+ minutes after its time")
+
+
+def buffer_preflight(ctx, job, t):
+    """Before the claim: the channel is right and there is room in its queue. Returns None, or (state tag, text, loud)."""
+    pf = job["platform"]
+    problem = buffer_channel_problem(ctx, pf)
+    if problem:
+        return "buffer_channel", problem, True
+    soon = parse_time(job["due"]) - t < dt.timedelta(minutes=BUFFER_SOON_MIN)
+    if not soon:   # shareNow does not use a queue place
+        n = len(buffer_posts(ctx, pf, statuses=BUFFER_PENDING, first=BUFFER_QUEUE_MAX + 5))
+        if n >= BUFFER_QUEUE_MAX:
+            # not red: a place frees up as posts go out, and at due - 3 minutes the job goes out with shareNow regardless
+            return "queue_full", f"the Buffer {pf} queue already holds {n} posts (free plan: {BUFFER_QUEUE_MAX}); waits", False
+    return None
+
+
+def buffer_publish(ctx, job, led, rec):
+    """Upload media, then createPost (customScheduled at the due time, or shareNow when it is already time). Returns 'in_progress'
+    when Buffer is still processing the media (the next run carries on) or None when the ledger says what happened."""
+    key = job["key"]
+    ids = rec.get("ids") or {}
+    save = lambda a: led.update(key, f"publisher: {key} media uploaded to Buffer", stage="uploading", ids={"asset_ids": list(a)})
+    assets, ready = buffer_get_assets(ctx, job, ids.get("asset_ids"), save)
+    if not ready:
+        log(f"  {key}: Buffer is still processing the media; resumes next run")
+        return "in_progress"
+    send_now = parse_time(job["due"]) - now() < dt.timedelta(minutes=BUFFER_SOON_MIN)
+    inp = buffer_input(ctx, job, assets, send_now=send_now)
+    led.update(key, f"publisher: {key} publishing to Buffer", stage="publishing",
+               ids={"asset_ids": assets, "sent_due": inp.get("dueAt") or "", "sent_mode": inp["mode"]})
+    res = buffer_mutation(ctx, Q_CREATE, {"input": inp}, "createPost")
+    buffer_record(ctx, job, led, res["post"])
+
+
+def buffer_delete(ctx, pid):
+    buffer_mutation(ctx, Q_DELETE, {"input": {"id": pid}}, "deletePost")
+
+
+def buffer_test(ctx, job):
+    """Test mode: the real payload as a DRAFT (saveToDraft), deleted at once. Never scheduled, never published."""
+    pf = job["platform"]
+    problem = buffer_channel_problem(ctx, pf)
+    if problem:
+        raise ApiError(400, "channel", problem)
+    assets, ready = buffer_get_assets(ctx, job, None)
+    if not ready:
+        raise ApiError(400, "assets", "Buffer was still processing the media after the wait")
+    post = buffer_mutation(ctx, Q_CREATE, {"input": buffer_input(ctx, job, assets, draft=True)}, "createPost")["post"]
+    status = post.get("status")
+    try:
+        buffer_delete(ctx, post["id"])
+    except ApiError as e:
+        log(f"  TEST {pf}: could not delete the draft {post['id']}: {e}: delete it in Buffer")
+    if status != "draft":
+        raise ApiError(400, "not_draft", f"the test post came back as '{status}', not a draft: check Buffer NOW")
+    log(f"  TEST {pf}: {len(assets)} file(s) uploaded, draft accepted by Buffer and deleted: ok (nothing scheduled or published)")
+
+
+def buffer_list_channels(env):
+    """For the owner: every organization and its channels, with the ids the secrets need. Reads only."""
+    ctx = Ctx("dry", env, ".")
+    if not ctx.bkey:
+        raise ValueError("set BUFFER_API_KEY in the environment first (Buffer: publish.buffer.com/settings/api)")
+    out = []
+    for o in (buffer_gql(ctx, Q_ACCOUNT).get("account") or {}).get("organizations") or []:
+        ch = buffer_gql(ctx, Q_CHANNELS, {"input": {"organizationId": o["id"]}}).get("channels") or []
+        out.append({"organization_id": o["id"], "name": o.get("name"),
+                    "channels": [{k: c.get(k) for k in ("id", "service", "name", "isLocked", "isDisconnected")} for c in ch]})
+    return {"organizations": out,
+            "secrets": "BUFFER_FB_CHANNEL = the id of the facebook channel (the Page), BUFFER_YT_CHANNEL = the id of the youtube "
+                       "channel; BUFFER_ORG_ID only if there is more than one organization"}
+
+
 # ---------------------------------------------------------------- one job
 def bad(ctx, key, state):
     if (key, state) not in ctx.bad:
         ctx.bad.append((key, state))
 
 
+def buffer_guard(ctx, e):
+    """A refused key or an used-up rate limit stops every Buffer call for the rest of this run."""
+    if e.code in BUFFER_STOP_CODES:
+        ctx.buffer_stopped = True
+        log(f"  Buffer says {e.code}: no more Buffer calls in this run")
+
+
 def due_state(job, t, meta=False):
     due = parse_time(job["due"])
     if t - due > dt.timedelta(minutes=LATE_MIN):
         return "expired"
-    ahead = 0 if meta else ZERNIO_AHEAD_MIN
+    ahead = 0 if meta else ZERNIO_AHEAD_MIN   # Zernio and Buffer jobs are sent up to 60 minutes ahead
     if due - t > dt.timedelta(minutes=ahead):
         return "wait"
     return "go"
@@ -853,6 +1256,57 @@ def recover_meta(ctx, job, led, rec, t):
     return False
 
 
+def recover_buffer(ctx, job, led, rec, t):
+    """A claim left at stage `publishing` (the run died or Buffer's answer was unclear): look the post up on Buffer. Found: recorded.
+    Not found: needs_check (Buffer has no idempotency key, so nobody re-posts blindly). True = handled."""
+    key = job["key"]
+    if rec.get("stage") != "publishing":
+        return False
+    found = buffer_find(ctx, job, parse_time(rec.get("claimed_at") or iso(t)), (rec.get("ids") or {}).get("sent_due"))
+    if found:
+        buffer_record(ctx, job, led, found, note="recovered: it was already on Buffer")
+        return True
+    led.update(key, f"publisher: {key} needs a check", state="needs_check",
+               error="a createPost call was sent to Buffer and the post is not visible there: look at Buffer and the account, "
+                     "never re-post blindly")
+    bad(ctx, key, "needs_check")
+    log(f"  {key}: NEEDS CHECK")
+    return True
+
+
+def buffer_failed(ctx, job, led, e):
+    """createPost or an upload failed. An unclear answer at the publishing step is looked up on Buffer (never repeated blindly)."""
+    key, cur = job["key"], led.get(job["key"])
+    buffer_guard(ctx, e)
+    if e.ambiguous and cur.get("stage") == "publishing":
+        found = None
+        try:
+            found = buffer_find(ctx, job, parse_time(cur["claimed_at"]), (cur.get("ids") or {}).get("sent_due"))
+        except ApiError:
+            pass
+        if found:
+            buffer_record(ctx, job, led, found, note="found after an unclear answer from Buffer")
+            return
+        led.update(key, f"publisher: {key} needs a check", state="needs_check",
+                   error=f"{e}: Buffer's answer was unclear and the post is not visible there: look at Buffer, never re-post blindly")
+        bad(ctx, key, "needs_check")
+        log(f"  {key}: NEEDS CHECK ({e})")
+        return
+    if e.code == "LimitReachedError":     # the queue is full after all: nothing was created, so this is no failed attempt
+        led.update(key, f"publisher: {key} Buffer limit", state="failed", retryable=True, stage="uploading",
+                   attempts=max(0, cur["attempts"] - 1), error=f"Buffer limit reached: {e.message}")
+        bad(ctx, key, "queue_full")
+    elif e.code in ("UNAUTHORIZED", "FORBIDDEN", "RATE_LIMIT_EXCEEDED"):
+        led.update(key, f"publisher: {key} Buffer refused", state="failed", retryable=True, stage="uploading",
+                   attempts=max(0, cur["attempts"] - 1), error=str(e)[:250])
+        bad(ctx, key, "buffer_key")
+    else:
+        led.update(key, f"publisher: {key} failed", state="failed", retryable=bool(e.retryable), stage="uploading",
+                   error=str(e)[:250])
+        bad(ctx, key, "failed")
+    log(f"  {key}: FAILED {e}")
+
+
 def run_job(ctx, job, led):
     key, pf = job["key"], job["platform"]
     rec = led.get(key)
@@ -861,7 +1315,7 @@ def run_job(ctx, job, led):
     t = now()
     live = ctx.mode == "live"
     if st == "skipped_not_configured":
-        if ctx.is_meta(pf) and ctx.has_secrets(pf):   # the owner has since set the secrets: it is a fresh job again
+        if not ctx.is_zernio(pf) and ctx.has_secrets(pf):   # the owner has since set the secrets: it is a fresh job again
             rec, st = None, None
         else:
             return
@@ -874,11 +1328,19 @@ def run_job(ctx, job, led):
         bad(ctx, key, "failed")
         return
     if st == "scheduled":
-        if not ctx.is_meta(pf) and ctx.has_secrets(pf):
+        if ctx.is_zernio(pf) and ctx.has_secrets(pf):
             try:
                 zernio_refresh(ctx, job, led, rec)
             except (ApiError, PersistError) as e:
                 log(f"  {key}: could not refresh from Zernio: {e}")
+        elif ctx.is_buffer(pf) and ctx.has_secrets(pf) and not ctx.buffer_stopped:
+            try:
+                buffer_refresh(ctx, job, led, rec)
+            except ApiError as e:
+                buffer_guard(ctx, e)
+                log(f"  {key}: could not refresh from Buffer: {e}")
+            except PersistError as e:
+                log(f"  {key}: could not refresh from Buffer: {e}")
         return
     d = due_state(job, t, ctx.is_meta(pf))
     can = ctx.has_secrets(pf) and not (ctx.is_meta(pf) and ctx.meta_stopped)
@@ -887,7 +1349,11 @@ def run_job(ctx, job, led):
         if live and can and rec and ctx.is_meta(pf) and (st == "claimed" or rec.get("stage") == "publishing"):
             if recover_meta(ctx, job, led, rec, t):
                 return
-        if live and rec and not ctx.is_meta(pf) and rec.get("first_sent_at") and st in ("claimed", "failed"):
+        if live and can and rec and ctx.is_buffer(pf) and (st == "claimed" or rec.get("stage") == "publishing") \
+                and not ctx.buffer_stopped:
+            if recover_buffer(ctx, job, led, rec, t):
+                return
+        if live and rec and ctx.is_zernio(pf) and rec.get("first_sent_at") and st in ("claimed", "failed"):
             if t - parse_time(rec["first_sent_at"]) > dt.timedelta(hours=ZERNIO_KEY_HOURS) or d == "expired":
                 led.update(key, f"publisher: {key} needs a check", state="needs_check",
                            error="a send to Zernio may have gone through and the safe resend window is over: look in Zernio")
@@ -902,6 +1368,10 @@ def run_job(ctx, job, led):
             return
         if d == "wait":
             log(f"  {key}: waits until {job['due']}")
+            return
+        if ctx.is_buffer(pf) and ctx.buffer_stopped:
+            bad(ctx, key, "buffer_key")
+            log(f"  {key}: skipped, Buffer refused the key or the rate limit is used up this run")
             return
         if not ctx.has_secrets(pf):
             if ctx.is_meta(pf):
@@ -927,6 +1397,7 @@ def run_job(ctx, job, led):
         log(f"  {key}: Meta token still invalid (190), left as it is")
         return
     except ApiError as e:
+        buffer_guard(ctx, e)
         log(f"  {key}: could not look at the platform ({e}); tries again next run")
         bad(ctx, key, "platform_unreachable")
         return
@@ -943,13 +1414,29 @@ def run_job(ctx, job, led):
                    error=(rec or {}).get("error") or "too many attempts")
         bad(ctx, key, "failed")
         return
+    if ctx.is_buffer(pf):   # before the claim: right channel, room in its queue (no claim, no attempt used when it waits)
+        try:
+            stop = buffer_preflight(ctx, job, t)
+        except ApiError as e:
+            buffer_guard(ctx, e)
+            log(f"  {key}: could not look at Buffer ({e}); tries again next run")
+            if e.code in ("UNAUTHORIZED", "FORBIDDEN"):
+                bad(ctx, key, "buffer_key")
+            elif e.code != "RATE_LIMIT_EXCEEDED" or t > parse_time(job["due"]):
+                bad(ctx, key, "platform_unreachable")
+            return
+        if stop:
+            log(f"  {key}: {stop[1]}")
+            if stop[2]:
+                bad(ctx, key, stop[0])
+            return
     led.refresh()  # pull what the owner may have changed (a cancel) and look at this job's record again
     cur = led.get(key)
     if (cur or {}).get("state") != state_on_disk:
         log(f"  {key}: its record changed to {(cur or {}).get('state')} while the run was going; left for the next run")
         return
     extra = {}
-    if not ctx.is_meta(pf):
+    if ctx.is_zernio(pf):
         extra["first_sent_at"] = (rec or {}).get("first_sent_at") or iso(t)  # never moves: Zernio's 24 h key window runs from here
     led.update(key, f"publisher: claim {key}", state="claimed", attempts=attempts + 1,
                claimed_at=(rec or {}).get("claimed_at") if st == "claimed" else iso(t),
@@ -962,8 +1449,11 @@ def run_job(ctx, job, led):
     try:
         if pf == "instagram" and ctx.is_meta(pf):
             res = ig_publish(ctx, job, led, rec)
-        elif pf == "facebook":
+        elif pf == "facebook" and ctx.is_meta(pf):
             res = fb_publish(ctx, job, led, rec)
+        elif ctx.is_buffer(pf):
+            buffer_publish(ctx, job, led, rec)
+            return
         else:
             pid, post, status = zernio_send(ctx, job)
             leg = zernio_leg(post, pf)
@@ -988,6 +1478,9 @@ def run_job(ctx, job, led):
         bad(ctx, key, "meta_token")
         log(f"  {key}: Meta error 190, stopping all Meta jobs this run")
     except ApiError as e:
+        if ctx.is_buffer(pf):
+            buffer_failed(ctx, job, led, e)
+            return
         if e.ambiguous and ctx.is_meta(pf) and led.get(key).get("stage") == "publishing":
             found = None
             try:
@@ -1003,7 +1496,7 @@ def run_job(ctx, job, led):
             bad(ctx, key, "needs_check")
             log(f"  {key}: NEEDS CHECK ({e})")
             return
-        if not ctx.is_meta(pf) and e.ambiguous:
+        if ctx.is_zernio(pf) and e.ambiguous:
             led.update(key, f"publisher: {key} Zernio unclear", state="failed", retryable=True, error=str(e)[:250])
         elif e.status == 409 and e.code == "duplicate_content":
             led.update(key, f"publisher: {key} needs a check", state="needs_check",
@@ -1025,7 +1518,11 @@ def run_test(ctx, jobs):
             continue
         done.add(pf)
         try:
-            if pf == "facebook":
+            if ctx.is_buffer(pf):
+                pick = {"facebook": ("photo", "reel", "video"), "youtube": ("short", "video")}[pf]
+                mine = [j for j in jobs if j["platform"] == pf]
+                buffer_test(ctx, sorted(mine, key=lambda j: pick.index(j["type"]) if j["type"] in pick else 9)[0])
+            elif pf == "facebook" and ctx.is_meta(pf):
                 photo = next((j for j in jobs if j["platform"] == "facebook" and j["type"] == "photo"), job)
                 pid = graph(ctx, "POST", f"{ctx.fb_page}/photos", {"url": photo["media"][0], "published": "false"})["id"]
                 graph(ctx, "DELETE", pid)
@@ -1044,6 +1541,7 @@ def run_test(ctx, jobs):
                 zernio_call(ctx, "POST", "/posts/validations", zernio_body(ctx, job))
                 log(f"  TEST {pf}: Zernio validation ok (nothing created)")
         except (ApiError, MetaAuthError) as e:
+            buffer_guard(ctx, e)
             log(f"  TEST {pf}: FAILED {e}")
             bad(ctx, job["key"], "test failed")
 

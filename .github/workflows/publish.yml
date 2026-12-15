@@ -1,7 +1,6 @@
 # Mishkah free publisher (replaces Metricool / Claude Duet). Docs: docs/publisher.md in mishkah-project.
-# Every 10 minutes: sends Instagram and TikTok jobs from queue/v2/<day>.json to Zernio (Facebook gets Instagram by Meta's own
-# auto-share; YouTube stays on the Claude Duet list, queue/<day>.json, which this workflow never reads), writes
-# results/<day>.json and commits it back.
+# Every 10 minutes: sends Instagram and TikTok jobs from queue/v2/<day>.json to Zernio and Facebook and YouTube jobs to Buffer
+# (the old Claude Duet list, queue/<day>.json, is retired and never read here), writes results/<day>.json and commits it back.
 # Mode: the run-by-hand input, else the repository variable PUBLISH_MODE, else "dry" (so nothing posts until the owner sets it to live).
 # A job that is missed, expired, needs_check or failed makes the run red and is listed in ONE open issue labelled "publisher".
 name: publish
@@ -57,6 +56,10 @@ jobs:
           ZERNIO_INSTAGRAM_ACCOUNT: ${{ secrets.ZERNIO_INSTAGRAM_ACCOUNT }}
           ZERNIO_TIKTOK_ACCOUNT: ${{ secrets.ZERNIO_TIKTOK_ACCOUNT }}
           ZERNIO_YOUTUBE_ACCOUNT: ${{ secrets.ZERNIO_YOUTUBE_ACCOUNT }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORG_ID: ${{ secrets.BUFFER_ORG_ID }}
+          BUFFER_FB_CHANNEL: ${{ secrets.BUFFER_FB_CHANNEL }}
+          BUFFER_YT_CHANNEL: ${{ secrets.BUFFER_YT_CHANNEL }}
           META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION }}
         run: python3 publisher/publish.py --mode "$MODE" --attention-file "$RUNNER_TEMP/attention.md"
       - name: Make sure every ledger change is pushed
