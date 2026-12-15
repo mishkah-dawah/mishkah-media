@@ -41,7 +41,8 @@ TYPES = {
     "youtube": ("short", "video"),
 }
 META = ("instagram", "facebook")
-LATE_HOURS = 12            # a Meta job later than this is expired, never posted
+LATE_MIN = 90              # a job later than this after its due time is expired, never posted (owner rule)
+ZERNIO_AHEAD_MIN = 60      # a TikTok/YouTube job is sent to Zernio only when due is this close (so a removed job is cancelled)
 TRIES = 3                  # HTTP tries on 5xx / 429
 MAX_ATTEMPTS = 3           # runs that may claim the same job
 BACKOFF = 2.0
@@ -51,7 +52,8 @@ ZERNIO_KEY_HOURS = 20      # Zernio keeps an Idempotency-Key 24 h: resend the sa
 IG_CAPTION_MAX = 2200
 TIKTOK_CAPTION_MAX = 2200
 YT_TITLE_MAX = 100
-YT_DESC_MAX = 5000
+YT_DESC_MAX = 5000         # BYTES (utf-8), YouTube's limit
+FB_CAPTION_MAX = 60000
 IG_CAROUSEL_MAX = 10
 
 SECRET_NAMES = ("META_PAGE_TOKEN", "FB_PAGE_ID", "IG_USER_ID", "ZERNIO_API_KEY", "ZERNIO_TIKTOK_ACCOUNT",
@@ -217,6 +219,8 @@ def validate_job(j, day=None):
     cap = j.get("caption") or ""
     if pf in ("instagram", "facebook", "tiktok") and not cap:
         p.append("caption is empty")
+    if pf == "facebook" and len(cap) > FB_CAPTION_MAX:
+        p.append(f"Facebook caption {len(cap)} > {FB_CAPTION_MAX}")
     if pf == "instagram" and len(cap) > IG_CAPTION_MAX:
         p.append(f"Instagram caption {len(cap)} > {IG_CAPTION_MAX}")
     if pf == "tiktok" and len(cap) > TIKTOK_CAPTION_MAX:
@@ -227,8 +231,11 @@ def validate_job(j, day=None):
             p.append("YouTube title is empty")
         if len(title) > YT_TITLE_MAX:
             p.append(f"YouTube title {len(title)} > {YT_TITLE_MAX}")
-        if len(j.get("description") or "") > YT_DESC_MAX:
-            p.append(f"YouTube description > {YT_DESC_MAX}")
+        desc = j.get("description") or ""
+        if len(desc.encode("utf-8")) > YT_DESC_MAX:
+            p.append(f"YouTube description is {len(desc.encode('utf-8'))} bytes > {YT_DESC_MAX}")
+        if "<" in title or ">" in title or "<" in desc or ">" in desc:
+            p.append("YouTube title and description cannot contain < or >")
     return p
 
 
@@ -248,15 +255,27 @@ def validate_queue(q, day=None):
 
 # ---------------------------------------------------------------- ledger
 class Ledger:
-    """results/<day>.json. save() writes the file then calls persist(message) (git commit + push in the workflow)."""
+    """results/<day>.json. save() first syncs with the remote (git pull) and merges the file as it is on disk (per key, the
+    newer `updated` wins), then writes it and calls persist(message, path) (git commit + push in the workflow)."""
 
-    def __init__(self, path, day, persist=None):
-        self.path, self.day, self.persist = path, day, persist
+    def __init__(self, path, day, persist=None, sync=None):
+        self.path, self.day, self.persist, self.sync = path, day, persist, sync
         self.data = {"v": 1, "day": day, "jobs": {}}
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                self.data = json.load(f)
-            self.data.setdefault("jobs", {})
+        self._read_disk(merge=False)
+
+    def _read_disk(self, merge=True):
+        if not os.path.exists(self.path):
+            return
+        with open(self.path, encoding="utf-8") as f:
+            disk = json.load(f)
+        disk.setdefault("jobs", {})
+        if not merge:
+            self.data = disk
+            return
+        for k, r in disk["jobs"].items():
+            mine = self.data["jobs"].get(k)
+            if mine is None or (r.get("updated") or "") > (mine.get("updated") or ""):
+                self.data["jobs"][k] = r
 
     def get(self, key):
         return self.data["jobs"].get(key)
@@ -273,6 +292,9 @@ class Ledger:
 
     def save(self, message):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        if self.sync:
+            self.sync()
+        self._read_disk(merge=True)
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(self.data, f, ensure_ascii=False, indent=1, sort_keys=True)
@@ -282,29 +304,45 @@ class Ledger:
             self.persist(message, self.path)
 
 
+def _git(*a, cwd=None):
+    return subprocess.run(a, capture_output=True, text=True, cwd=cwd, stdin=subprocess.DEVNULL)
+
+
+def git_sync(path=None):
+    """Bring in what others pushed (the owner's cancel, a daily-run queue) before the ledger is written."""
+    cwd = os.path.dirname(path) if path else None
+    r = _git("git", "pull", "--rebase", "--autostash", "-q", cwd=cwd)
+    if r.returncode:
+        _git("git", "rebase", "--abort", cwd=cwd)
+        raise PersistError("git pull failed: " + r.stderr.strip()[:200])
+
+
 def git_persist(message, path):
     """Commit and push one file; raises PersistError if it cannot be pushed (then nothing may be posted)."""
-    def run(*a):
-        return subprocess.run(a, capture_output=True, text=True)
-    rel = os.path.relpath(path)
-    run("git", "add", "--", rel)
-    if run("git", "diff", "--cached", "--quiet").returncode == 0:
+    cwd, name = os.path.dirname(path), os.path.basename(path)
+    r = _git("git", "add", "--", name, cwd=cwd)
+    if r.returncode:
+        raise PersistError("git add failed: " + r.stderr.strip()[:200])
+    if _git("git", "diff", "--cached", "--quiet", cwd=cwd).returncode == 0:
         return
-    r = run("git", "commit", "-q", "-m", message)
+    r = _git("git", "commit", "-q", "-m", message, cwd=cwd)
     if r.returncode:
         raise PersistError("git commit failed: " + r.stderr.strip()[:200])
     for i in range(3):
-        if run("git", "push", "-q").returncode == 0:
+        if _git("git", "push", "-q", cwd=cwd).returncode == 0:
             return
-        run("git", "pull", "--rebase", "--autostash", "-q")
+        if _git("git", "pull", "--rebase", "--autostash", "-q", cwd=cwd).returncode:
+            _git("git", "rebase", "--abort", cwd=cwd)
+            raise PersistError("git pull --rebase conflicted after a rejected push")
     raise PersistError("git push failed 3 times")
 
 
 # ---------------------------------------------------------------- context
 class Ctx:
-    def __init__(self, mode, env, root, persist=None, only_day=None):
+    def __init__(self, mode, env, root, persist=None, sync=None):
         self.mode, self.env, self.root = mode, env, root
-        self.persist = persist
+        self.persist, self.sync = persist, sync
+        self.ledgers = {}       # day -> Ledger, for the attention report
         self.graph_version = env.get("META_GRAPH_VERSION") or GRAPH_VERSION_DEFAULT
         self.meta_token = env.get("META_PAGE_TOKEN", "")
         self.fb_page = env.get("FB_PAGE_ID", "")
@@ -381,32 +419,37 @@ def upload_resumable_reel(ctx, caption, url):
     return cid
 
 
-def ig_find(ctx, job, since):
+def _in_window(stamp, since, until):
+    """A platform timestamp must exist and fall between the claim and now (a little slack either side)."""
+    if not stamp:
+        return False
+    t = parse_time(stamp)
+    return since - dt.timedelta(minutes=2) <= t <= until + dt.timedelta(minutes=5)
+
+
+def ig_find(ctx, job, since, until):
+    """Caption AND media type AND time (after the claim) must all match."""
     want = {"carousel": "CAROUSEL_ALBUM", "photo": "IMAGE", "reel": "VIDEO"}[job["type"]]
     d = graph(ctx, "GET", f"{ctx.ig_user}/media",
               {"fields": "id,caption,permalink,timestamp,media_type,media_product_type", "limit": "25"})
     for m in d.get("data", []):
-        if norm(m.get("caption")) != norm(job["caption"]):
-            continue
-        if m.get("media_type") and m["media_type"] != want:
-            continue
-        if m.get("timestamp") and parse_time(m["timestamp"]) < since - dt.timedelta(minutes=2):
-            continue
-        return m["id"], m.get("permalink")
+        if norm(m.get("caption")) == norm(job["caption"]) and m.get("media_type") == want \
+                and _in_window(m.get("timestamp"), since, until):
+            return m["id"], m.get("permalink")
     return None
 
 
-def fb_find(ctx, job, since):
+def fb_find(ctx, job, since, until):
     caption = norm(job["caption"])
-    for path, text_field in ((f"{ctx.fb_page}/posts", "message"), (f"{ctx.fb_page}/videos", "description"),
-                             (f"{ctx.fb_page}/video_reels", "description")):
+    where = ((f"{ctx.fb_page}/posts", "message"),) if job["type"] == "photo" else \
+        ((f"{ctx.fb_page}/videos", "description"), (f"{ctx.fb_page}/video_reels", "description"))
+    for path, text_field in where:
         try:
             d = graph(ctx, "GET", path, {"fields": f"id,{text_field},created_time,permalink_url", "limit": "15"})
         except ApiError:
             continue
         for m in d.get("data", []):
-            if norm(m.get(text_field)) == caption and (
-                    not m.get("created_time") or parse_time(m["created_time"]) >= since - dt.timedelta(minutes=2)):
+            if norm(m.get(text_field)) == caption and _in_window(m.get("created_time"), since, until):
                 u = m.get("permalink_url")
                 if u and u.startswith("/"):
                     u = "https://www.facebook.com" + u
@@ -414,15 +457,31 @@ def fb_find(ctx, job, since):
     return None
 
 
-def meta_find(ctx, job, since):
-    return (ig_find if job["platform"] == "instagram" else fb_find)(ctx, job, since)
+def meta_find(ctx, job, since, until=None):
+    return (ig_find if job["platform"] == "instagram" else fb_find)(ctx, job, since, until or now())
+
+
+def ig_wait_all(ctx, ids, max_wait=None):
+    """Poll several containers together: all FINISHED -> True; still going past the cap -> None; ERROR/EXPIRED -> ApiError."""
+    waited = 0
+    while True:
+        codes = [ig_status(ctx, c)[0] for c in ids]
+        for c in codes:
+            if c in ("ERROR", "EXPIRED"):
+                raise ApiError(400, c, f"container {c}", retryable=False)
+        if all(c == "FINISHED" for c in codes):
+            return True
+        if waited >= (POLL_MAX if max_wait is None else max_wait):
+            return None
+        sleep(POLL_INTERVAL)
+        waited += POLL_INTERVAL
 
 
 def ig_publish(ctx, job, led, rec):
     key, t = job["key"], job["type"]
     cap = job["caption"]
-    cid = rec.get("ids", {}).get("container_id")
-    method = rec.get("ids", {}).get("method")
+    ids = rec.get("ids", {})
+    cid, method = ids.get("container_id"), ids.get("method")
     if cid and rec.get("stage") == "processing":
         try:
             code, _ = ig_status(ctx, cid)
@@ -433,24 +492,39 @@ def ig_publish(ctx, job, led, rec):
     else:
         cid = None
     if not cid:
-        led.update(key, f"publisher: {key} creating Instagram container", stage="creating")
         method = "url"
-        if t == "photo":
-            cid = ig_container(ctx, {"image_url": job["media"][0], "caption": cap})
-        elif t == "carousel":
-            kids = [ig_container(ctx, {"image_url": u, "is_carousel_item": "true"}) for u in job["media"]]
-            for k in kids:
-                ig_wait(ctx, k)
+        if t == "carousel":
+            kids = ids.get("child_ids") if rec.get("stage") == "children" else None
+            ready = None
+            if kids:  # resumed: the children were made by an earlier run
+                try:
+                    ready = ig_wait_all(ctx, kids)
+                except ApiError as e:
+                    if e.code != "EXPIRED":
+                        raise
+                    kids = None
+            if not kids:
+                led.update(key, f"publisher: {key} creating Instagram carousel items", stage="creating", ids={"child_ids": []})
+                kids = [ig_container(ctx, {"image_url": u, "is_carousel_item": "true"}) for u in job["media"]]
+                led.update(key, f"publisher: {key} carousel items made", stage="children", ids={"child_ids": kids})
+                ready = ig_wait_all(ctx, kids)
+            if not ready:
+                log(f"  {key}: carousel items still processing; resumes next run")
+                return "in_progress"
             cid = ig_container(ctx, {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": cap})
         else:
-            try:
-                cid = ig_container(ctx, {"media_type": "REELS", "video_url": job["media"][0], "caption": cap,
-                                         "share_to_feed": "false"})
-            except ApiError as e:
-                if e.retryable:
-                    raise
-                log(f"  video_url refused ({e.code}); uploading the bytes instead")
-                cid, method = upload_resumable_reel(ctx, cap, job["media"][0]), "resumable"
+            led.update(key, f"publisher: {key} creating Instagram container", stage="creating")
+            if t == "photo":
+                cid = ig_container(ctx, {"image_url": job["media"][0], "caption": cap})
+            else:
+                try:
+                    cid = ig_container(ctx, {"media_type": "REELS", "video_url": job["media"][0], "caption": cap,
+                                             "share_to_feed": "false"})
+                except ApiError as e:
+                    if e.retryable:
+                        raise
+                    log(f"  video_url refused ({e.code}); uploading the bytes instead")
+                    cid, method = upload_resumable_reel(ctx, cap, job["media"][0]), "resumable"
         led.update(key, f"publisher: {key} Instagram container made", stage="processing",
                    ids={"container_id": cid, "method": method})
     try:
@@ -476,12 +550,31 @@ def ig_publish(ctx, job, led, rec):
     return {"media_id": media}, url
 
 
+def fb_reel_ready(ctx, vid, max_wait=None):
+    """Poll the uploaded reel before finishing it: True when the upload is complete, None while still going."""
+    waited = 0
+    while True:
+        s = graph(ctx, "GET", vid, {"fields": "status"}).get("status") or {}
+        up = (s.get("uploading_phase") or {}).get("status")
+        if up == "complete" or s.get("video_status") in ("upload_complete", "ready"):
+            return True
+        if up == "error" or s.get("video_status") == "error":
+            raise ApiError(400, "fb_upload", "Facebook could not take the reel upload", retryable=True)
+        if waited >= (POLL_MAX if max_wait is None else max_wait):
+            return None
+        sleep(POLL_INTERVAL)
+        waited += POLL_INTERVAL
+
+
 def fb_publish(ctx, job, led, rec):
     key, t, page = job["key"], job["type"], ctx.fb_page
     cap = job["caption"]
-    photos = rec.get("ids", {}).get("photo_ids") if rec.get("stage") == "processing" else None
-    led.update(key, f"publisher: {key} creating Facebook upload", stage="creating")
+    ids = rec.get("ids", {})
+    resumed = rec.get("stage") == "processing"
+    photos = ids.get("photo_ids") if resumed else None
+    vid = ids.get("video_id") if resumed else None
     if t == "photo":
+        led.update(key, f"publisher: {key} creating Facebook upload", stage="creating")
         if not photos or len(photos) != len(job["media"]):
             photos = [graph(ctx, "POST", f"{page}/photos", {"url": u, "published": "false"})["id"] for u in job["media"]]
             led.update(key, f"publisher: {key} Facebook photos uploaded", stage="processing", ids={"photo_ids": photos})
@@ -492,17 +585,30 @@ def fb_publish(ctx, job, led, rec):
         post = graph(ctx, "POST", f"{page}/feed", params, retry_5xx=False)["id"]
         return {"post_id": post}, f"https://www.facebook.com/{post}"
     if t == "reel":
-        try:
-            s = graph(ctx, "POST", f"{page}/video_reels", {"upload_phase": "start"})
-        except ApiError as e:
-            if e.retryable:
+        if not vid:
+            led.update(key, f"publisher: {key} creating Facebook reel upload", stage="creating")
+            try:
+                s = graph(ctx, "POST", f"{page}/video_reels", {"upload_phase": "start"})
+            except ApiError as e:
+                if e.retryable:
+                    raise
+                s = None
+                log(f"  video_reels refused ({e.code}); using /videos")
+            if s:
+                vid = s["video_id"]
+                request_json("meta", "POST", s["upload_url"],
+                             {"Authorization": "OAuth " + ctx.meta_token, "file_url": job["media"][0]})
+                led.update(key, f"publisher: {key} Facebook reel uploaded", stage="processing", ids={"video_id": vid})
+        if vid:
+            try:
+                ready = fb_reel_ready(ctx, vid)
+            except ApiError:
+                led.update(key, f"publisher: {key} Facebook reel upload failed", stage="creating", ids={"video_id": None})
                 raise
-            s = None
-            log(f"  video_reels refused ({e.code}); using /videos")
-        if s:
-            vid, up = s["video_id"], s["upload_url"]
-            request_json("meta", "POST", up, {"Authorization": "OAuth " + ctx.meta_token, "file_url": job["media"][0]})
-            led.update(key, f"publisher: {key} publishing Facebook reel", stage="publishing", ids={"video_id": vid})
+            if not ready:
+                log(f"  {key}: Facebook reel {vid} still uploading; resumes next run")
+                return "in_progress"
+            led.update(key, f"publisher: {key} publishing Facebook reel", stage="publishing")
             graph(ctx, "POST", f"{page}/video_reels", {"video_id": vid, "upload_phase": "finish",
                                                        "video_state": "PUBLISHED", "description": cap}, retry_5xx=False)
             return {"video_id": vid}, f"https://www.facebook.com/reel/{vid}"
@@ -513,25 +619,27 @@ def fb_publish(ctx, job, led, rec):
 
 
 # ---------------------------------------------------------------- Zernio (TikTok, YouTube)
+PUBLIC_VALUES = ("public", "PUBLIC_TO_EVERYONE")
+
+
 def zernio_body(ctx, job):
     p = job["platform"]
     if p == "tiktok":
+        # Owner rules: public, no music (autoAddMusic off, no sound added). Consent flags are the ones Zernio lists as required.
         opts = {"privacyLevel": "PUBLIC_TO_EVERYONE", "allowComment": True, "allowDuet": False, "allowStitch": False,
                 "contentPreviewConfirmed": True, "expressConsentGiven": True, "videoMadeWithAi": False,
-                "commercialContentType": "none"}
+                "commercialContentType": "none", "autoAddMusic": False}
         content = job["caption"]
     else:
-        # TODO(verify): the v2 field names for YouTube were read from the v1 page (platformSpecificData); v2 says platformOptions.
-        # Check with: publish.py --mode test (calls POST /v2/posts/validations) before the first live run.
+        # Field names follow Zernio's YouTube page (v1 name platformSpecificData, v2 name platformOptions); `test` mode
+        # asks Zernio's validation endpoint before the first live run.
         opts = {"title": job["title"], "visibility": "public", "madeForKids": False, "containsSyntheticMedia": False,
                 "categoryId": "27"}
         content = job.get("description") or ""
-    body = {"content": content,
+    return {"content": content,
             "mediaItems": [{"type": "video", "url": u} for u in job["media"]],
             "platforms": [{"platform": p, "accountId": ctx.zaccount[p], "platformOptions": opts}],
-            "timezone": "America/New_York"}
-    body["scheduledFor"] = job["due"]
-    return body
+            "timezone": "America/New_York", "scheduledFor": job["due"]}
 
 
 def zernio_call(ctx, method, path, body=None, key=None):
@@ -565,34 +673,94 @@ def zernio_refresh(ctx, job, led, rec):
     pid = rec.get("ids", {}).get("zernio_post_id")
     if not pid:
         return
-    if parse_time(job["due"]) + dt.timedelta(minutes=2) > now():
+    due = parse_time(job["due"])
+    if due + dt.timedelta(minutes=2) > now():
         return
     _, _, d = zernio_call(ctx, "GET", f"/posts/{pid}")
     post = d.get("post", d) if isinstance(d, dict) else {}
     leg = zernio_leg(post, job["platform"])
-    st = leg.get("status")
+    st, key = leg.get("status"), job["key"]
     if st == "published":
-        led.update(job["key"], f"publisher: {job['key']} published", state="published", url=leg.get("platformPostUrl"),
-                   published_at=leg.get("publishedAt") or iso(now()), ids={"platform_post_id": leg.get("platformPostId")},
-                   error=None)
-        log(f"  {job['key']}: published {leg.get('platformPostUrl')}")
+        seen = (leg.get("platformOptions") or {}).get("privacyLevel") or (leg.get("platformOptions") or {}).get("visibility") \
+            or leg.get("visibility") or post.get("visibility")
+        fields = {"state": "published", "url": leg.get("platformPostUrl"), "error": None,
+                  "published_at": leg.get("publishedAt") or iso(now())}
+        if seen:
+            fields["visibility"] = str(seen)
+        if seen and str(seen) not in PUBLIC_VALUES:
+            fields["warning"] = f"published but visibility is {seen}, not public"
+            bad(ctx, key, "not_public")
+        led.update(key, f"publisher: {key} published", ids={"platform_post_id": leg.get("platformPostId")}, **fields)
+        log(f"  {key}: published {leg.get('platformPostUrl')} visibility={seen or 'unknown'}")
     elif st in ("failed", "cancelled"):
         err = leg.get("error") or {}
         msg = err.get("message") if isinstance(err, dict) else str(err)
-        led.update(job["key"], f"publisher: {job['key']} failed on Zernio", state="failed", retryable=False,
+        led.update(key, f"publisher: {key} failed on Zernio", state="failed", retryable=False,
                    error=f"zernio {st}: {str(msg)[:250]}")
-        ctx.bad.append((job["key"], "failed"))
-        log(f"  {job['key']}: FAILED {msg}")
+        bad(ctx, key, "failed")
+        log(f"  {key}: FAILED {msg}")
+    elif now() > due + dt.timedelta(minutes=LATE_MIN):
+        bad(ctx, key, "late")  # sent to Zernio but still not published well after its time
+        log(f"  {key}: still {st or 'unknown'} on Zernio {LATE_MIN}+ minutes after its time")
+
+
+def cancel_job(root, day, key, env, persist=None, sync=None):
+    """Mark one job cancelled in the ledger (the publisher then never posts it). If it was already sent to Zernio, delete
+    it there first. Refuses when the post may be live (published, a publish call sent, needs_check)."""
+    ctx = Ctx("live", env, root)
+    led = Ledger(os.path.join(root, "results", f"{day}.json"), day, persist, sync)
+    rec = led.get(key)
+    st = (rec or {}).get("state")
+    if st == "cancelled":
+        return {"key": key, "state": "cancelled", "note": "already cancelled"}
+    if st in ("published", "needs_check") or (st == "claimed" and rec.get("stage") == "publishing"):
+        raise ValueError(f"{key} is {st}: it may be live. Look at the account and remove it there; nothing was changed")
+    pid = ((rec or {}).get("ids") or {}).get("zernio_post_id")
+    if pid:
+        if not ctx.zkey:
+            raise ValueError("it was already sent to Zernio: set ZERNIO_API_KEY so it can be deleted there; nothing was changed")
+        try:
+            zernio_call(ctx, "DELETE", f"/posts/{pid}")
+        except ApiError as e:
+            if e.status != 404:
+                raise ValueError(f"Zernio would not delete it ({e}); nothing was changed")
+    led.update(key, f"publisher: cancel {key}", state="cancelled", error=None, note="cancelled by the owner")
+    return {"key": key, "state": "cancelled", "deleted_on_zernio": bool(pid)}
 
 
 # ---------------------------------------------------------------- one job
+def bad(ctx, key, state):
+    if (key, state) not in ctx.bad:
+        ctx.bad.append((key, state))
+
+
 def due_state(job, t):
     due = parse_time(job["due"])
-    if t - due > dt.timedelta(hours=LATE_HOURS):
+    if t - due > dt.timedelta(minutes=LATE_MIN):
         return "expired"
-    if job["platform"] in META and due > t:
+    ahead = 0 if job["platform"] in META else ZERNIO_AHEAD_MIN
+    if due - t > dt.timedelta(minutes=ahead):
         return "wait"
     return "go"
+
+
+def recover_meta(ctx, job, led, rec, t):
+    """An earlier run left a claim, or failed after a publish call: the platform decides. True = handled."""
+    key = job["key"]
+    found = meta_find(ctx, job, parse_time(rec.get("claimed_at") or iso(t)), t)
+    if found:
+        led.update(key, f"publisher: {key} found on {job['platform']} after an interrupted run", state="published",
+                   ids={"media_id": found[0]}, url=found[1], published_at=iso(t), error=None,
+                   note="recovered: it was already live")
+        log(f"  {key}: already live ({found[0]}), recorded")
+        return True
+    if rec.get("stage") == "publishing":
+        led.update(key, f"publisher: {key} needs a check", state="needs_check",
+                   error="a publish call was sent and the post is not visible yet: look at the account, never re-post blindly")
+        bad(ctx, key, "needs_check")
+        log(f"  {key}: NEEDS CHECK")
+        return True
+    return False
 
 
 def run_job(ctx, job, led):
@@ -600,9 +768,14 @@ def run_job(ctx, job, led):
     rec = led.get(key)
     st = rec["state"] if rec else None
     t = now()
-    if st in ("published", "needs_check", "expired"):
+    live = ctx.mode == "live"
+    if st in ("published", "cancelled"):
+        return
+    if st in ("needs_check", "expired"):
+        bad(ctx, key, st)  # loud on every run until the owner settles it
         return
     if st == "failed" and not (rec.get("retryable") and rec.get("attempts", 0) < MAX_ATTEMPTS):
+        bad(ctx, key, "failed")
         return
     if st == "scheduled":
         if pf not in META and ctx.has_secrets(pf):
@@ -612,71 +785,66 @@ def run_job(ctx, job, led):
                 log(f"  {key}: could not refresh from Zernio: {e}")
         return
     d = due_state(job, t)
-    if d == "expired":
-        if ctx.mode == "live":
-            led.update(key, f"publisher: {key} expired", state="expired",
-                       error=f"more than {LATE_HOURS} h late; not posted")
-        log(f"  {key}: EXPIRED (due {job['due']}), not posted")
-        return
-    if d == "wait":
-        log(f"  {key}: waits until {job['due']}")
-        return
-    if not ctx.has_secrets(pf):
-        log(f"  {key}: skipped, secrets for {pf} are not set")
-        return
-    if pf in META and ctx.meta_stopped:
-        log(f"  {key}: skipped, Meta token is invalid this run")
-        return
-    if ctx.mode == "live" and pf in META and rec and rec.get("error_code") == 190:
-        try:  # token was invalid last run: look once, quietly, before claiming again
-            graph(ctx, "GET", ctx.fb_page, {"fields": "id"})
-        except MetaAuthError:
-            ctx.meta_stopped = True
-            log(f"  {key}: Meta token still invalid (190), left as it is")
+    can = ctx.has_secrets(pf) and not (pf in META and ctx.meta_stopped)
+    try:
+        # a publish call that may have gone through is settled first, even past the time window
+        if live and can and rec and pf in META and (st == "claimed" or rec.get("stage") == "publishing"):
+            if recover_meta(ctx, job, led, rec, t):
+                return
+        if live and rec and pf not in META and rec.get("first_sent_at") and st in ("claimed", "failed"):
+            if t - parse_time(rec["first_sent_at"]) > dt.timedelta(hours=ZERNIO_KEY_HOURS) or d == "expired":
+                led.update(key, f"publisher: {key} needs a check", state="needs_check",
+                           error="a send to Zernio may have gone through and the safe resend window is over: look in Zernio")
+                bad(ctx, key, "needs_check")
+                return
+        if d == "expired":
+            if live:
+                led.update(key, f"publisher: {key} expired", state="expired",
+                           error=f"more than {LATE_MIN} minutes late; not posted")
+            bad(ctx, key, "expired")
+            log(f"  {key}: EXPIRED (due {job['due']}), not posted")
             return
-        except ApiError:
-            pass
+        if d == "wait":
+            log(f"  {key}: waits until {job['due']}")
+            return
+        if not ctx.has_secrets(pf):
+            bad(ctx, key, "no_secrets")
+            log(f"  {key}: DUE but secrets for {pf} are not set")
+            return
+        if pf in META and ctx.meta_stopped:
+            bad(ctx, key, "meta_token")
+            log(f"  {key}: skipped, Meta token is invalid this run")
+            return
+        if live and pf in META and rec and rec.get("error_code") == 190:
+            graph(ctx, "GET", "me", {"fields": "id"})  # token was invalid last run: one quiet look before claiming again
+    except MetaAuthError:
+        ctx.meta_stopped = True
+        bad(ctx, key, "meta_token")
+        log(f"  {key}: Meta token still invalid (190), left as it is")
+        return
+    except ApiError as e:
+        log(f"  {key}: could not look at the platform ({e}); tries again next run")
+        bad(ctx, key, "platform_unreachable")
+        return
     if ctx.mode == "dry":
         log(f"  {key}: WOULD post ({pf} {job['type']}, {len(job['media'])} file(s))"
             + (f" [{rec['state']} before]" if rec else ""))
         return
-    if ctx.mode != "live":
+    if not live:
         return
 
     attempts = (rec or {}).get("attempts", 0)
-    if rec and (st == "claimed" or (pf in META and rec.get("stage") == "publishing")):
-        # a claim with no result, or a failure after a publish call was sent: look on the platform before anything else
-        since = parse_time(rec.get("claimed_at") or iso(t))
-        if pf in META:
-            found = meta_find(ctx, job, since)
-            if found:
-                led.update(key, f"publisher: {key} found on {pf} after an interrupted run", state="published",
-                           ids={"media_id": found[0]}, url=found[1], published_at=iso(t), error=None,
-                           note="recovered: it was already live")
-                log(f"  {key}: already live ({found[0]}), recorded")
-                return
-            if rec.get("stage") == "publishing":
-                led.update(key, f"publisher: {key} needs a check", state="needs_check",
-                           error="a publish call was sent and the post is not visible yet: look at the account, never re-post blindly")
-                ctx.bad.append((key, "needs_check"))
-                log(f"  {key}: NEEDS CHECK")
-                return
-        elif st == "claimed":
-            claimed = parse_time(rec.get("claimed_at") or iso(t))
-            if t - claimed > dt.timedelta(hours=ZERNIO_KEY_HOURS):
-                led.update(key, f"publisher: {key} needs a check", state="needs_check",
-                           error="Zernio idempotency window passed with no answer: look in Zernio")
-                ctx.bad.append((key, "needs_check"))
-                return
     if attempts >= MAX_ATTEMPTS:
         led.update(key, f"publisher: {key} gave up", state="failed", retryable=False,
                    error=(rec or {}).get("error") or "too many attempts")
-        ctx.bad.append((key, "failed"))
+        bad(ctx, key, "failed")
         return
-
+    extra = {}
+    if pf not in META:
+        extra["first_sent_at"] = (rec or {}).get("first_sent_at") or iso(t)  # never moves: Zernio's 24 h key window runs from here
     led.update(key, f"publisher: claim {key}", state="claimed", attempts=attempts + 1,
-               claimed_at=(rec or {}).get("claimed_at") if st == "claimed" else iso(t), stage=(rec or {}).get("stage") or "creating",
-               error=None, retryable=None, error_code=None)
+               claimed_at=(rec or {}).get("claimed_at") if st == "claimed" else iso(t),
+               stage=(rec or {}).get("stage") or "creating", error=None, retryable=None, error_code=None, **extra)
     rec = led.get(key)
     log(f"  {key}: posting (attempt {rec['attempts']})")
     try:
@@ -700,10 +868,12 @@ def run_job(ctx, job, led):
     except MetaAuthError as e:
         ctx.meta_stopped = True
         cur = led.get(key)  # a 190 means nothing was posted: the publish step may be tried again later
-        back = "processing" if (cur.get("ids") or {}).get("container_id") or (cur.get("ids") or {}).get("photo_ids") else "creating"
+        cids = cur.get("ids") or {}
+        back = "children" if cids.get("child_ids") and cur.get("stage") == "children" else \
+            "processing" if cids.get("container_id") or cids.get("photo_ids") or cids.get("video_id") else "creating"
         led.update(key, f"publisher: {key} Meta token invalid", state="failed", retryable=True, error=str(e), stage=back,
-                   attempts=max(0, led.get(key)["attempts"] - 1), error_code=190)
-        ctx.bad.append((key, "failed"))
+                   attempts=max(0, cur["attempts"] - 1), error_code=190)
+        bad(ctx, key, "meta_token")
         log(f"  {key}: Meta error 190, stopping all Meta jobs this run")
     except ApiError as e:
         if e.ambiguous and pf in META and led.get(key).get("stage") == "publishing":
@@ -718,7 +888,7 @@ def run_job(ctx, job, led):
                 log(f"  {key}: PUBLISHED after a server error {found[1]}")
                 return
             led.update(key, f"publisher: {key} needs a check", state="needs_check", error=f"{e}: publish may or may not have worked")
-            ctx.bad.append((key, "needs_check"))
+            bad(ctx, key, "needs_check")
             log(f"  {key}: NEEDS CHECK ({e})")
             return
         if pf not in META and e.ambiguous:
@@ -726,11 +896,11 @@ def run_job(ctx, job, led):
         elif e.status == 409 and e.code == "duplicate_content":
             led.update(key, f"publisher: {key} needs a check", state="needs_check",
                        error="Zernio says this content was already sent in the last 24 h: look in Zernio")
-            ctx.bad.append((key, "needs_check"))
+            bad(ctx, key, "needs_check")
             return
         else:
             led.update(key, f"publisher: {key} failed", state="failed", retryable=bool(e.retryable), error=str(e)[:250])
-        ctx.bad.append((key, "failed"))
+        bad(ctx, key, "failed")
         log(f"  {key}: FAILED {e}")
 
 
@@ -763,7 +933,7 @@ def run_test(ctx, jobs):
                 log(f"  TEST {pf}: Zernio validation ok (nothing created)")
         except (ApiError, MetaAuthError) as e:
             log(f"  TEST {pf}: FAILED {e}")
-            ctx.bad.append((job["key"], "test failed"))
+            bad(ctx, job["key"], "test failed")
 
 
 # ---------------------------------------------------------------- main
@@ -792,10 +962,13 @@ def run(ctx):
             log(f"{day}: INVALID queue, nothing posted from it:")
             for p in probs:
                 log("   ", p)
-            ctx.bad.append((day, "invalid queue"))
+            bad(ctx, day, "invalid queue")
             continue
         persist = ctx.persist if ctx.mode == "live" else None
-        led = Ledger(os.path.join(ctx.root, "results", f"{day}.json"), day, persist)
+        lpath = os.path.join(ctx.root, "results", f"{day}.json")
+        sync = (lambda p=lpath: ctx.sync(p)) if ctx.sync and ctx.mode == "live" else None
+        led = Ledger(lpath, day, persist, sync)
+        ctx.ledgers[day] = led
         log(f"{day}: {len(q['jobs'])} job(s)")
         all_jobs += [(j, led) for j in q["jobs"]]
     if ctx.mode == "test":
@@ -806,11 +979,27 @@ def run(ctx):
             run_job(ctx, job, led)
         except PersistError as e:
             log(f"STOP: {e}: ledger not saved, nothing more is posted this run")
-            ctx.bad.append((job["key"], "persist"))
+            bad(ctx, job["key"], "persist")
             return
         except Exception as e:  # leave the claim; the next run checks the platform
             log(f"  {job['key']}: unexpected {type(e).__name__}: {e}")
-            ctx.bad.append((job["key"], "error"))
+            bad(ctx, job["key"], "error")
+
+
+def attention_md(ctx):
+    """Markdown list of every job that needs the owner (empty string when none)."""
+    if not ctx.bad:
+        return ""
+    lines = ["The publisher needs a look at these jobs. Open the account, fix or settle each one, then edit its record in "
+             "`results/<day>.json` (or run `post_queue.py cancel`). This text is replaced on every run.", ""]
+    for key, state in sorted(ctx.bad):
+        err = url = ""
+        for led in ctx.ledgers.values():
+            r = led.get(key)
+            if r:
+                err, url = (r.get("error") or r.get("warning") or ""), (r.get("url") or "")
+        lines.append(f"- `{key}`: **{state}**" + (f": {scrub(err)[:200]}" if err else "") + (f" ({url})" if url else ""))
+    return "\n".join(lines) + "\n"
 
 
 def main(argv=None):
@@ -818,16 +1007,20 @@ def main(argv=None):
     ap.add_argument("--mode", choices=["dry", "test", "live"], default="dry")
     ap.add_argument("--root", default=".")
     ap.add_argument("--now", help="override the clock (ISO, for dry runs)")
+    ap.add_argument("--attention-file", help="write the list of jobs that need the owner here (markdown); empty file when none")
     a = ap.parse_args(argv)
     if a.now:
         fixed = parse_time(a.now)
         globals()["now"] = lambda: fixed
-    persist = git_persist if os.environ.get("PUBLISH_GIT") == "1" else None
-    ctx = Ctx(a.mode, os.environ, os.path.abspath(a.root), persist)
+    git = os.environ.get("PUBLISH_GIT") == "1"
+    ctx = Ctx(a.mode, os.environ, os.path.abspath(a.root), git_persist if git else None, git_sync if git else None)
     log(f"publisher mode={a.mode} at {iso(now())}")
     run(ctx)
     if ctx.bad:
         log("ATTENTION:", ", ".join(f"{k} ({s})" for k, s in ctx.bad))
+    if a.attention_file:
+        with open(a.attention_file, "w", encoding="utf-8") as f:
+            f.write(attention_md(ctx))
     return 1 if ctx.bad else 0
 
 
