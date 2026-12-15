@@ -48,12 +48,14 @@
    "ids": {
     "asset_ids": [
      "6b20f9d6f786f678a591cb57"
-    ]
+    ],
+    "sent_due": "",
+    "sent_mode": "shareNow"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-15T08:27:03.802957Z"
+   "updated": "2026-12-15T08:27:04.876884Z"
   }
  },
  "v": 1
