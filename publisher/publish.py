@@ -2,7 +2,7 @@
 """Mishkah free publisher (replaces Metricool / Claude Duet). Python 3 standard library only.
 
 Runs from GitHub Actions in the public repo mishkahdawah/mishkah-media (.github/workflows/publish.yml, every 10 minutes).
-Reads queue/<New York day>.json (queue v2, written by tools/post_queue.py), posts what is due, and keeps a ledger
+Reads queue/v2/<New York day>.json (queue v2, written by tools/post_queue.py; Duet's v1 lists in queue/ are not touched), posts what is due, and keeps a ledger
 results/<day>.json keyed by job key. Never posts twice: a "claimed" record is committed AND pushed before any API call that
 could publish; a claim left without a result is checked on the platform first and, if unclear, becomes needs_check.
 
@@ -12,6 +12,10 @@ could publish; a claim left without a result is checked on the platform first an
   test  Facebook: upload an unpublished photo and delete it. Instagram: create a container and read its status (never
         published). Zernio: ask its validation endpoint (no post is created). Nothing is written to the ledger.
   live  post for real
+
+Since the owner's change of plan (no Meta API) this publisher normally posts only TikTok and YouTube (through Zernio);
+Instagram and Facebook stay on the Claude Duet list. The Meta code is kept for a job listed explicitly; without Meta secrets
+such a job is `skipped_not_configured` (reported once, never red).
 
 Secrets (environment, never printed): META_PAGE_TOKEN, FB_PAGE_ID, IG_USER_ID, ZERNIO_API_KEY, ZERNIO_TIKTOK_ACCOUNT,
 ZERNIO_YOUTUBE_ACCOUNT. Optional: META_GRAPH_VERSION (default v24.0), PUBLISH_GIT=1 (commit + push the ledger itself).
@@ -829,8 +833,14 @@ def run_job(ctx, job, led):
     key, pf = job["key"], job["platform"]
     rec = led.get(key)
     st = rec["state"] if rec else None
+    state_on_disk = st
     t = now()
     live = ctx.mode == "live"
+    if st == "skipped_not_configured":
+        if pf in META and ctx.has_secrets(pf):   # the owner has since set the secrets: it is a fresh job again
+            rec, st = None, None
+        else:
+            return
     if st in ("published", "cancelled"):
         return
     if st in ("needs_check", "expired"):
@@ -870,8 +880,16 @@ def run_job(ctx, job, led):
             log(f"  {key}: waits until {job['due']}")
             return
         if not ctx.has_secrets(pf):
-            bad(ctx, key, "no_secrets")
-            log(f"  {key}: DUE but secrets for {pf} are not set")
+            if pf in META:
+                # Instagram/Facebook are normally posted by Claude Duet. A job listed here without Meta secrets is
+                # reported once and then left alone (not red on every run).
+                if live:
+                    led.update(key, f"publisher: {key} not configured", state="skipped_not_configured",
+                               error=f"no Meta secrets: {pf} is not posted by the publisher")
+                log(f"  {key}: {pf} is not configured here (no Meta secrets); skipped, reported once")
+            else:
+                bad(ctx, key, "no_secrets")
+                log(f"  {key}: DUE but secrets for {pf} are not set")
             return
         if pf in META and ctx.meta_stopped:
             bad(ctx, key, "meta_token")
@@ -903,7 +921,7 @@ def run_job(ctx, job, led):
         return
     led.refresh()  # pull what the owner may have changed (a cancel) and look at this job's record again
     cur = led.get(key)
-    if (cur or {}).get("state") != st:
+    if (cur or {}).get("state") != state_on_disk:
         log(f"  {key}: its record changed to {(cur or {}).get('state')} while the run was going; left for the next run")
         return
     extra = {}
@@ -1010,7 +1028,7 @@ def run_test(ctx, jobs):
 def days_to_run(root, t):
     today = t.astimezone(NY).date()
     out = []
-    qdir = os.path.join(root, "queue")
+    qdir = os.path.join(root, "queue", "v2")   # Duet's own v1 lists stay in queue/<day>.json, untouched
     for f in sorted(os.listdir(qdir)) if os.path.isdir(qdir) else []:
         m = re.match(r"^(\d{4}-\d\d-\d\d)\.json$", f)
         if m and dt.date.fromisoformat(m.group(1)) >= today - dt.timedelta(days=1):
@@ -1022,10 +1040,10 @@ def run(ctx):
     t = now()
     all_jobs = []
     for day in days_to_run(ctx.root, t):
-        with open(os.path.join(ctx.root, "queue", f"{day}.json"), encoding="utf-8") as f:
+        with open(os.path.join(ctx.root, "queue", "v2", f"{day}.json"), encoding="utf-8") as f:
             q = json.load(f)
         if q.get("v") != 2:
-            log(f"{day}: old posting list (not v2), skipped")
+            log(f"{day}: queue/v2/{day}.json is not a v2 list, skipped")
             continue
         probs = validate_queue(q, day)
         if probs:

@@ -1,5 +1,6 @@
 # Mishkah free publisher (replaces Metricool / Claude Duet). Docs: docs/publisher.md in mishkah-project.
-# Every 10 minutes: posts what queue/<day>.json says is due, writes results/<day>.json and commits it back.
+# Every 10 minutes: sends TikTok and YouTube jobs from queue/v2/<day>.json to Zernio (Instagram and Facebook stay on the Claude
+# Duet list, queue/<day>.json, which this workflow never reads), writes results/<day>.json and commits it back.
 # Mode: the run-by-hand input, else the repository variable PUBLISH_MODE, else "dry" (so nothing posts until the owner sets it to live).
 # A job that is missed, expired, needs_check or failed makes the run red and is listed in ONE open issue labelled "publisher".
 name: publish
