@@ -123,7 +123,7 @@
   "2026-12-15_2026-12-07_facebook_photo": {
    "attempts": 1,
    "claimed_at": "2026-12-15T08:31:30Z",
-   "error": null,
+   "error": "HTTP 200 code InvalidInputError: Invalid post: Facebook posts cannot have more than 10 assets.",
    "error_code": null,
    "ids": {
     "asset_ids": [
@@ -149,10 +149,10 @@
     "sent_due": "",
     "sent_mode": "shareNow"
    },
-   "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-15T08:31:48.290499Z"
+   "retryable": false,
+   "stage": "uploading",
+   "state": "failed",
+   "updated": "2026-12-15T08:31:49.684578Z"
   },
   "2026-12-15_2026-12-07_facebook_reel": {
    "attempts": 1,
