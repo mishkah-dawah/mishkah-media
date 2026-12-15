@@ -306,6 +306,17 @@
    "state": "scheduled",
    "updated": "2026-12-15T08:31:00.301713Z",
    "url": null
+  },
+  "2026-12-15_2026-12-08_youtube_short": {
+   "attempts": 1,
+   "claimed_at": "2026-12-15T08:32:05Z",
+   "error": null,
+   "error_code": null,
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-15T08:32:05.938649Z"
   }
  },
  "v": 1
