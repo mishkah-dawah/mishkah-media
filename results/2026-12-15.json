@@ -17,13 +17,15 @@
      "6b20f9e2144183700c37684f",
      "6b20f9e2992efe7c4300799b"
     ],
+    "buffer_post_id": "6b20f9e6c9b6d3500d953915",
     "sent_due": "",
     "sent_mode": "shareNow"
    },
    "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-15T08:27:16.596880Z"
+   "scheduled_for": "2026-12-15T03:24:17-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-15T08:27:28.373856Z"
   },
   "2026-12-15_2026-12-06_facebook_reel": {
    "attempts": 1,
