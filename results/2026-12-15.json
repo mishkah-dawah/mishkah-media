@@ -188,11 +188,15 @@
    "error": null,
    "error_code": null,
    "first_sent_at": "2026-12-15T08:30:58Z",
-   "ids": {},
+   "ids": {
+    "zernio_post_id": "6b20fac334523abf3795b74f"
+   },
    "retryable": null,
-   "stage": "creating",
-   "state": "claimed",
-   "updated": "2026-12-15T08:30:58.541048Z"
+   "scheduled_for": "2026-12-15T03:27:40-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-15T08:31:00.301713Z",
+   "url": null
   }
  },
  "v": 1
