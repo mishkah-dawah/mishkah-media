@@ -154,7 +154,10 @@ def request_json(kind, method, url, headers=None, body=None, retry_5xx=True, tim
         if kind == "meta" and (code == 190 or status == 401):
             raise MetaAuthError(f"Meta error 190: {msg}")
         server = transport or status >= 500
-        retryable = server or status == 429 or (kind == "meta" and (code in META_TRANSIENT or transient)) \
+        meta_transient = kind == "meta" and status != 429 and (code in META_TRANSIENT or transient)
+        if not retry_5xx and meta_transient:
+            server = True  # the publishing call: "transient" may still mean it went through
+        retryable = server or status == 429 or meta_transient \
             or (kind == "zernio" and status == 409 and code == "idempotency_conflict")
         last = ApiError(status, code, msg, retryable=retryable, ambiguous=server)
         log(f"  http {method} -> {status} code={code} msg={msg[:160]} (try {attempt}/{TRIES})")
@@ -350,7 +353,7 @@ def ig_status(ctx, cid):
     return d.get("status_code", ""), d.get("status", "")
 
 
-def ig_wait(ctx, cid):
+def ig_wait(ctx, cid, max_wait=None):
     """FINISHED -> True. IN_PROGRESS past POLL_MAX -> None. ERROR/EXPIRED -> raises ApiError."""
     waited = 0
     while True:
@@ -359,7 +362,7 @@ def ig_wait(ctx, cid):
             return True
         if code in ("ERROR", "EXPIRED"):
             raise ApiError(400, code, f"container {code}: {status}", retryable=False)
-        if waited >= POLL_MAX:
+        if waited >= (POLL_MAX if max_wait is None else max_wait):
             return None
         sleep(POLL_INTERVAL)
         waited += POLL_INTERVAL
@@ -476,9 +479,9 @@ def ig_publish(ctx, job, led, rec):
 def fb_publish(ctx, job, led, rec):
     key, t, page = job["key"], job["type"], ctx.fb_page
     cap = job["caption"]
+    photos = rec.get("ids", {}).get("photo_ids") if rec.get("stage") == "processing" else None
     led.update(key, f"publisher: {key} creating Facebook upload", stage="creating")
     if t == "photo":
-        photos = rec.get("ids", {}).get("photo_ids") if rec.get("stage") == "processing" else None
         if not photos or len(photos) != len(job["media"]):
             photos = [graph(ctx, "POST", f"{page}/photos", {"url": u, "published": "false"})["id"] for u in job["media"]]
             led.update(key, f"publisher: {key} Facebook photos uploaded", stage="processing", ids={"photo_ids": photos})
@@ -641,8 +644,8 @@ def run_job(ctx, job, led):
         return
 
     attempts = (rec or {}).get("attempts", 0)
-    if rec and st == "claimed":
-        # a claim with no result: look on the platform before anything else
+    if rec and (st == "claimed" or (pf in META and rec.get("stage") == "publishing")):
+        # a claim with no result, or a failure after a publish call was sent: look on the platform before anything else
         since = parse_time(rec.get("claimed_at") or iso(t))
         if pf in META:
             found = meta_find(ctx, job, since)
@@ -658,7 +661,7 @@ def run_job(ctx, job, led):
                 ctx.bad.append((key, "needs_check"))
                 log(f"  {key}: NEEDS CHECK")
                 return
-        else:
+        elif st == "claimed":
             claimed = parse_time(rec.get("claimed_at") or iso(t))
             if t - claimed > dt.timedelta(hours=ZERNIO_KEY_HOURS):
                 led.update(key, f"publisher: {key} needs a check", state="needs_check",
@@ -696,7 +699,9 @@ def run_job(ctx, job, led):
         log(f"  {key}: PUBLISHED {url}")
     except MetaAuthError as e:
         ctx.meta_stopped = True
-        led.update(key, f"publisher: {key} Meta token invalid", state="failed", retryable=True, error=str(e),
+        cur = led.get(key)  # a 190 means nothing was posted: the publish step may be tried again later
+        back = "processing" if (cur.get("ids") or {}).get("container_id") or (cur.get("ids") or {}).get("photo_ids") else "creating"
+        led.update(key, f"publisher: {key} Meta token invalid", state="failed", retryable=True, error=str(e), stage=back,
                    attempts=max(0, led.get(key)["attempts"] - 1), error_code=190)
         ctx.bad.append((key, "failed"))
         log(f"  {key}: Meta error 190, stopping all Meta jobs this run")
@@ -744,11 +749,15 @@ def run_test(ctx, jobs):
                 graph(ctx, "DELETE", pid)
                 log("  TEST facebook: unpublished photo created and deleted: ok")
             elif pf == "instagram":
-                if job["type"] == "reel":
-                    c = ig_container(ctx, {"media_type": "REELS", "video_url": job["media"][0], "caption": "test"})
-                else:
-                    c = ig_container(ctx, {"image_url": job["media"][0], "is_carousel_item": "true"})
-                log(f"  TEST instagram: container status {ig_status(ctx, c)[0] or '?'} (not published)")
+                # can Instagram fetch our raw.githubusercontent links? one image container and one video container, never published
+                img = next((j for j in jobs if j["platform"] == "instagram" and j["type"] in ("carousel", "photo")), None)
+                vid = next((j for j in jobs if j["platform"] == "instagram" and j["type"] == "reel"), None)
+                if img:
+                    c = ig_container(ctx, {"image_url": img["media"][0], "is_carousel_item": "true"})
+                    log(f"  TEST instagram image: container {'FINISHED' if ig_wait(ctx, c, 60) else 'still processing'} (not published)")
+                if vid:
+                    c = ig_container(ctx, {"media_type": "REELS", "video_url": vid["media"][0], "caption": "test"})
+                    log(f"  TEST instagram reel: container {'FINISHED' if ig_wait(ctx, c, 180) else 'still processing'} (not published)")
             else:
                 zernio_call(ctx, "POST", "/posts/validations", zernio_body(ctx, job))
                 log(f"  TEST {pf}: Zernio validation ok (nothing created)")
