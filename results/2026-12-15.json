@@ -187,14 +187,17 @@
    "error_code": null,
    "first_sent_at": "2026-12-15T08:30:49Z",
    "ids": {
+    "platform_post_id": "18157252732547116",
     "zernio_post_id": "6b20faba3d39581609cfebc7"
    },
+   "published_at": "2026-12-15T08:33:30.376Z",
    "retryable": null,
    "scheduled_for": "2026-12-15T03:27:40-05:00",
    "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-15T08:30:53.422308Z",
-   "url": null
+   "state": "published",
+   "updated": "2026-12-15T08:35:45.682022Z",
+   "url": "https://www.instagram.com/p/Dg9m8X7Dt6c/",
+   "visibility": "public"
   },
   "2026-12-15_2026-12-07_instagram_reel": {
    "attempts": 1,
