@@ -125,11 +125,15 @@
    "claimed_at": "2026-12-15T08:31:08Z",
    "error": null,
    "error_code": null,
-   "ids": {},
+   "ids": {
+    "asset_ids": [
+     "6b20facfb0c4218a7d27af4a"
+    ]
+   },
    "retryable": null,
-   "stage": "creating",
+   "stage": "uploading",
    "state": "claimed",
-   "updated": "2026-12-15T08:31:09.536772Z"
+   "updated": "2026-12-15T08:31:12.526871Z"
   },
   "2026-12-15_2026-12-07_instagram_carousel": {
    "attempts": 1,
