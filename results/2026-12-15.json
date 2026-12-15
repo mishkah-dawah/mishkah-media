@@ -145,12 +145,14 @@
      "6b20faf0910b86d52741389c",
      "6b20faf158fdbd357e22b6c9",
      "6b20faf2f786f678a591cc66"
-    ]
+    ],
+    "sent_due": "",
+    "sent_mode": "shareNow"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-15T08:31:47.098197Z"
+   "updated": "2026-12-15T08:31:48.290499Z"
   },
   "2026-12-15_2026-12-07_facebook_reel": {
    "attempts": 1,
