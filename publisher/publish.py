@@ -1186,8 +1186,9 @@ def buffer_test(ctx, job):
     if problem:
         raise ApiError(400, "channel", problem)
     assets, ready = buffer_get_assets(ctx, job, None)
-    if not ready:
-        raise ApiError(400, "assets", "Buffer was still processing the media after the wait")
+    if not ready:   # not a failure of ours: the video is just slow. Say so and let the next test run try again.
+        log(f"  TEST {pf} {job['type']}: Buffer was still processing the media after {BUFFER_ASSET_WAIT} s; nothing was created, run test again")
+        return
     post = buffer_mutation(ctx, Q_CREATE, {"input": buffer_input(ctx, job, assets, draft=True)}, "createPost")["post"]
     status = post.get("status")
     try:
@@ -1196,7 +1197,8 @@ def buffer_test(ctx, job):
         log(f"  TEST {pf}: could not delete the draft {post['id']}: {e}: delete it in Buffer")
     if status != "draft":
         raise ApiError(400, "not_draft", f"the test post came back as '{status}', not a draft: check Buffer NOW")
-    log(f"  TEST {pf}: {len(assets)} file(s) uploaded, draft accepted by Buffer and deleted: ok (nothing scheduled or published)")
+    log(f"  TEST {pf} {job['type']}: {len(assets)} file(s) uploaded, draft accepted by Buffer and deleted: ok "
+        "(nothing scheduled or published)")
 
 
 def buffer_list_channels(env):
@@ -1519,9 +1521,11 @@ def run_test(ctx, jobs):
         done.add(pf)
         try:
             if ctx.is_buffer(pf):
-                pick = {"facebook": ("photo", "reel", "video"), "youtube": ("short", "video")}[pf]
-                mine = [j for j in jobs if j["platform"] == pf]
-                buffer_test(ctx, sorted(mine, key=lambda j: pick.index(j["type"]) if j["type"] in pick else 9)[0])
+                seen = set()   # one draft of every type present: Facebook photos AND Facebook reel are both tried here, not live
+                for j in (j for j in jobs if j["platform"] == pf):
+                    if j["type"] not in seen:
+                        seen.add(j["type"])
+                        buffer_test(ctx, j)
             elif pf == "facebook" and ctx.is_meta(pf):
                 photo = next((j for j in jobs if j["platform"] == "facebook" and j["type"] == "photo"), job)
                 pid = graph(ctx, "POST", f"{ctx.fb_page}/photos", {"url": photo["media"][0], "published": "false"})["id"]
