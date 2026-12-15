@@ -176,12 +176,14 @@
      "6b20fc86f786f678a591cdfd",
      "6b20fc87f786f678a591cdff",
      "6b20fc87910b86d527413a23"
-    ]
+    ],
+    "sent_due": "",
+    "sent_mode": "shareNow"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-15T08:38:32.405905Z"
+   "updated": "2026-12-15T08:38:33.415355Z"
   },
   "2026-12-15_2026-12-07_facebook_photo2": {
    "attempts": 1,
