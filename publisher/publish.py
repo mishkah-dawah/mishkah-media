@@ -374,7 +374,7 @@ def upload_resumable_reel(ctx, caption, url):
     if status != 200 or not blob:
         raise ApiError(status, "download", "could not download the video to upload it", retryable=True)
     c = graph(ctx, "POST", f"{ctx.ig_user}/media", {"media_type": "REELS", "upload_type": "resumable",
-                                                    "caption": caption, "share_to_feed": "true"})
+                                                    "caption": caption, "share_to_feed": "false"})
     cid, uri = c["id"], c.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{ctx.graph_version}/{c['id']}"
     request_json("meta", "POST", uri, {"Authorization": "OAuth " + ctx.meta_token, "offset": "0",
                                         "file_size": str(len(blob))}, blob, timeout=600)
@@ -445,7 +445,7 @@ def ig_publish(ctx, job, led, rec):
         else:
             try:
                 cid = ig_container(ctx, {"media_type": "REELS", "video_url": job["media"][0], "caption": cap,
-                                         "share_to_feed": "true"})
+                                         "share_to_feed": "false"})
             except ApiError as e:
                 if e.retryable:
                     raise
