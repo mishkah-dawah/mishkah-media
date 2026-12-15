@@ -181,6 +181,18 @@
    "state": "scheduled",
    "updated": "2026-12-15T08:30:57.174019Z",
    "url": null
+  },
+  "2026-12-15_2026-12-08_tiktok_video": {
+   "attempts": 1,
+   "claimed_at": "2026-12-15T08:30:58Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-15T08:30:58Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-15T08:30:58.541048Z"
   }
  },
  "v": 1
