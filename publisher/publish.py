@@ -13,12 +13,14 @@ could publish; a claim left without a result is checked on the platform first an
         published). Zernio: ask its validation endpoint (no post is created). Nothing is written to the ledger.
   live  post for real
 
-Since the owner's change of plan (no Meta API) this publisher normally posts only TikTok and YouTube (through Zernio);
-Instagram and Facebook stay on the Claude Duet list. The Meta code is kept for a job listed explicitly; without Meta secrets
-such a job is `skipped_not_configured` (reported once, never red).
+Final split (owner, $0, no Meta API): this publisher posts INSTAGRAM (carousel, reel) and TIKTOK through Zernio (BACKEND below).
+Facebook gets the Instagram posts from Meta's own auto-share; YouTube stays on the Claude Duet list. The Meta Graph code is kept
+but unused: a Facebook job (or an Instagram job with INSTAGRAM_VIA=meta) without Meta secrets is `skipped_not_configured`
+(reported once, never red).
 
-Secrets (environment, never printed): META_PAGE_TOKEN, FB_PAGE_ID, IG_USER_ID, ZERNIO_API_KEY, ZERNIO_TIKTOK_ACCOUNT,
-ZERNIO_YOUTUBE_ACCOUNT. Optional: META_GRAPH_VERSION (default v24.0), PUBLISH_GIT=1 (commit + push the ledger itself).
+Secrets (environment, never printed): ZERNIO_API_KEY, ZERNIO_INSTAGRAM_ACCOUNT, ZERNIO_TIKTOK_ACCOUNT (and ZERNIO_YOUTUBE_ACCOUNT
+if YouTube is ever listed here). Dormant Meta path only: META_PAGE_TOKEN, FB_PAGE_ID, IG_USER_ID. Optional: INSTAGRAM_VIA=meta,
+META_GRAPH_VERSION (default v24.0), PUBLISH_GIT=1 (commit + push the ledger itself).
 """
 import argparse
 import datetime as dt
@@ -44,9 +46,12 @@ TYPES = {
     "tiktok": ("video",),
     "youtube": ("short", "video"),
 }
-META = ("instagram", "facebook")
+META = ("instagram", "facebook")   # platforms the (dormant) Meta Graph code can post to
+# Which backend posts each platform. Explicit on purpose: Instagram -> Zernio by default (INSTAGRAM_VIA=meta switches it to the
+# dormant Graph code); Facebook only has the Graph path, so without Meta secrets its jobs are skipped_not_configured.
+BACKEND = {"instagram": "zernio", "facebook": "meta", "tiktok": "zernio", "youtube": "zernio"}
 LATE_MIN = 90              # a job later than this after its due time is expired, never posted (owner rule)
-ZERNIO_AHEAD_MIN = 60      # a TikTok/YouTube job is sent to Zernio only when due is this close (so a removed job is cancelled)
+ZERNIO_AHEAD_MIN = 60      # an Instagram/TikTok/YouTube job is sent to Zernio only when due is this close (so a removed job is cancelled)
 TRIES = 3                  # HTTP tries on 5xx / 429
 MAX_ATTEMPTS = 3           # runs that may claim the same job
 BACKOFF = 2.0
@@ -58,10 +63,10 @@ TIKTOK_CAPTION_MAX = 2200
 YT_TITLE_MAX = 100
 YT_DESC_MAX = 5000         # BYTES (utf-8), YouTube's limit
 FB_CAPTION_MAX = 60000
-IG_CAROUSEL_MAX = 10
+IG_CAROUSEL_MAX = 20       # Zernio's carousel limit (JPEG or PNG, 8 MB each). The dormant Meta path only took 10.
 
-SECRET_NAMES = ("META_PAGE_TOKEN", "FB_PAGE_ID", "IG_USER_ID", "ZERNIO_API_KEY", "ZERNIO_TIKTOK_ACCOUNT",
-                "ZERNIO_YOUTUBE_ACCOUNT")
+SECRET_NAMES = ("META_PAGE_TOKEN", "FB_PAGE_ID", "IG_USER_ID", "ZERNIO_API_KEY", "ZERNIO_INSTAGRAM_ACCOUNT",
+                "ZERNIO_TIKTOK_ACCOUNT", "ZERNIO_YOUTUBE_ACCOUNT")
 _secrets = []
 
 
@@ -216,8 +221,8 @@ def validate_job(j, day=None):
     if t in ("reel", "video", "short") and (len(j["media"]) != 1 or exts != ["mp4"]):
         p.append(f"{pf} {t} needs exactly one .mp4")
     if pf == "instagram" and t in ("carousel", "photo"):
-        if any(e not in ("jpg", "jpeg") for e in exts):
-            p.append("Instagram images must be JPEG (.jpg)")
+        if any(e not in ("jpg", "jpeg", "png") for e in exts):
+            p.append("Instagram images must be JPEG or PNG")
         if t == "photo" and len(exts) != 1:
             p.append("Instagram photo needs exactly one image")
         if t == "carousel" and not 2 <= len(exts) <= IG_CAROUSEL_MAX:
@@ -398,15 +403,22 @@ class Ctx:
         self.fb_page = env.get("FB_PAGE_ID", "")
         self.ig_user = env.get("IG_USER_ID", "")
         self.zkey = env.get("ZERNIO_API_KEY", "")
-        self.zaccount = {"tiktok": env.get("ZERNIO_TIKTOK_ACCOUNT", ""), "youtube": env.get("ZERNIO_YOUTUBE_ACCOUNT", "")}
+        self.zaccount = {"instagram": env.get("ZERNIO_INSTAGRAM_ACCOUNT", ""), "tiktok": env.get("ZERNIO_TIKTOK_ACCOUNT", ""),
+                         "youtube": env.get("ZERNIO_YOUTUBE_ACCOUNT", "")}
+        # Instagram goes through Zernio (owner's final split). INSTAGRAM_VIA=meta switches the dormant Graph API code back on.
+        self.backend = dict(BACKEND, instagram=(env.get("INSTAGRAM_VIA") or BACKEND["instagram"]).lower())
         self.meta_stopped = False
         self.bad = []   # (key, state) of jobs that failed / need a look this run
         for n in SECRET_NAMES:
             if env.get(n) and env[n] not in _secrets:
                 _secrets.append(env[n])
 
+    def is_meta(self, platform):
+        """True for a platform posted through the Meta Graph API (Facebook always; Instagram only if INSTAGRAM_VIA=meta)."""
+        return self.backend[platform] == "meta"
+
     def has_secrets(self, platform):
-        if platform == "instagram":
+        if platform == "instagram" and self.is_meta(platform):
             return bool(self.meta_token and self.ig_user)
         if platform == "facebook":
             return bool(self.meta_token and self.fb_page)
@@ -674,6 +686,18 @@ PUBLIC_VALUES = ("public", "PUBLIC_TO_EVERYONE")
 
 def zernio_body(ctx, job):
     p = job["platform"]
+    if p == "instagram":
+        # Carousel/photo: images by URL (JPEG or PNG). A single video is always a Reel. Reels are NOT also put on the grid
+        # (shareToFeed false: the carousel is the grid post). No first comment is set, so there is none.
+        # Field names follow Zernio's Instagram page (v1 name platformSpecificData; v2 name platformOptions): `test` mode asks
+        # Zernio's validation endpoint before the first live run.
+        opts = {"shareToFeed": False} if job["type"] == "reel" else {}
+        content = job["caption"]
+        kind = "video" if job["type"] == "reel" else "image"
+        return {"content": content,
+                "mediaItems": [{"type": kind, "url": u} for u in job["media"]],
+                "platforms": [{"platform": p, "accountId": ctx.zaccount[p], "platformOptions": opts}],
+                "timezone": "America/New_York", "scheduledFor": job["due"]}
     if p == "tiktok":
         # Owner rules: public, no music (autoAddMusic off, no sound added). Consent flags are the ones Zernio lists as required.
         opts = {"privacyLevel": "PUBLIC_TO_EVERYONE", "allowComment": True, "allowDuet": False, "allowStitch": False,
@@ -800,11 +824,11 @@ def bad(ctx, key, state):
         ctx.bad.append((key, state))
 
 
-def due_state(job, t):
+def due_state(job, t, meta=False):
     due = parse_time(job["due"])
     if t - due > dt.timedelta(minutes=LATE_MIN):
         return "expired"
-    ahead = 0 if job["platform"] in META else ZERNIO_AHEAD_MIN
+    ahead = 0 if meta else ZERNIO_AHEAD_MIN
     if due - t > dt.timedelta(minutes=ahead):
         return "wait"
     return "go"
@@ -837,7 +861,7 @@ def run_job(ctx, job, led):
     t = now()
     live = ctx.mode == "live"
     if st == "skipped_not_configured":
-        if pf in META and ctx.has_secrets(pf):   # the owner has since set the secrets: it is a fresh job again
+        if ctx.is_meta(pf) and ctx.has_secrets(pf):   # the owner has since set the secrets: it is a fresh job again
             rec, st = None, None
         else:
             return
@@ -850,20 +874,20 @@ def run_job(ctx, job, led):
         bad(ctx, key, "failed")
         return
     if st == "scheduled":
-        if pf not in META and ctx.has_secrets(pf):
+        if not ctx.is_meta(pf) and ctx.has_secrets(pf):
             try:
                 zernio_refresh(ctx, job, led, rec)
             except (ApiError, PersistError) as e:
                 log(f"  {key}: could not refresh from Zernio: {e}")
         return
-    d = due_state(job, t)
-    can = ctx.has_secrets(pf) and not (pf in META and ctx.meta_stopped)
+    d = due_state(job, t, ctx.is_meta(pf))
+    can = ctx.has_secrets(pf) and not (ctx.is_meta(pf) and ctx.meta_stopped)
     try:
         # a publish call that may have gone through is settled first, even past the time window
-        if live and can and rec and pf in META and (st == "claimed" or rec.get("stage") == "publishing"):
+        if live and can and rec and ctx.is_meta(pf) and (st == "claimed" or rec.get("stage") == "publishing"):
             if recover_meta(ctx, job, led, rec, t):
                 return
-        if live and rec and pf not in META and rec.get("first_sent_at") and st in ("claimed", "failed"):
+        if live and rec and not ctx.is_meta(pf) and rec.get("first_sent_at") and st in ("claimed", "failed"):
             if t - parse_time(rec["first_sent_at"]) > dt.timedelta(hours=ZERNIO_KEY_HOURS) or d == "expired":
                 led.update(key, f"publisher: {key} needs a check", state="needs_check",
                            error="a send to Zernio may have gone through and the safe resend window is over: look in Zernio")
@@ -880,7 +904,7 @@ def run_job(ctx, job, led):
             log(f"  {key}: waits until {job['due']}")
             return
         if not ctx.has_secrets(pf):
-            if pf in META:
+            if ctx.is_meta(pf):
                 # Instagram/Facebook are normally posted by Claude Duet. A job listed here without Meta secrets is
                 # reported once and then left alone (not red on every run).
                 if live:
@@ -891,11 +915,11 @@ def run_job(ctx, job, led):
                 bad(ctx, key, "no_secrets")
                 log(f"  {key}: DUE but secrets for {pf} are not set")
             return
-        if pf in META and ctx.meta_stopped:
+        if ctx.is_meta(pf) and ctx.meta_stopped:
             bad(ctx, key, "meta_token")
             log(f"  {key}: skipped, Meta token is invalid this run")
             return
-        if live and pf in META and rec and rec.get("error_code") == 190:
+        if live and ctx.is_meta(pf) and rec and rec.get("error_code") == 190:
             graph(ctx, "GET", "me", {"fields": "id"})  # token was invalid last run: one quiet look before claiming again
     except MetaAuthError:
         ctx.meta_stopped = True
@@ -925,7 +949,7 @@ def run_job(ctx, job, led):
         log(f"  {key}: its record changed to {(cur or {}).get('state')} while the run was going; left for the next run")
         return
     extra = {}
-    if pf not in META:
+    if not ctx.is_meta(pf):
         extra["first_sent_at"] = (rec or {}).get("first_sent_at") or iso(t)  # never moves: Zernio's 24 h key window runs from here
     led.update(key, f"publisher: claim {key}", state="claimed", attempts=attempts + 1,
                claimed_at=(rec or {}).get("claimed_at") if st == "claimed" else iso(t),
@@ -936,7 +960,7 @@ def run_job(ctx, job, led):
         return
     log(f"  {key}: posting (attempt {rec['attempts']})")
     try:
-        if pf == "instagram":
+        if pf == "instagram" and ctx.is_meta(pf):
             res = ig_publish(ctx, job, led, rec)
         elif pf == "facebook":
             res = fb_publish(ctx, job, led, rec)
@@ -964,7 +988,7 @@ def run_job(ctx, job, led):
         bad(ctx, key, "meta_token")
         log(f"  {key}: Meta error 190, stopping all Meta jobs this run")
     except ApiError as e:
-        if e.ambiguous and pf in META and led.get(key).get("stage") == "publishing":
+        if e.ambiguous and ctx.is_meta(pf) and led.get(key).get("stage") == "publishing":
             found = None
             try:
                 found = meta_find(ctx, job, parse_time(led.get(key)["claimed_at"]))
@@ -979,7 +1003,7 @@ def run_job(ctx, job, led):
             bad(ctx, key, "needs_check")
             log(f"  {key}: NEEDS CHECK ({e})")
             return
-        if pf not in META and e.ambiguous:
+        if not ctx.is_meta(pf) and e.ambiguous:
             led.update(key, f"publisher: {key} Zernio unclear", state="failed", retryable=True, error=str(e)[:250])
         elif e.status == 409 and e.code == "duplicate_content":
             led.update(key, f"publisher: {key} needs a check", state="needs_check",
@@ -1006,7 +1030,7 @@ def run_test(ctx, jobs):
                 pid = graph(ctx, "POST", f"{ctx.fb_page}/photos", {"url": photo["media"][0], "published": "false"})["id"]
                 graph(ctx, "DELETE", pid)
                 log("  TEST facebook: unpublished photo created and deleted: ok")
-            elif pf == "instagram":
+            elif pf == "instagram" and ctx.is_meta(pf):
                 # can Instagram fetch our raw.githubusercontent links? one image container and one video container, never published
                 img = next((j for j in jobs if j["platform"] == "instagram" and j["type"] in ("carousel", "photo")), None)
                 vid = next((j for j in jobs if j["platform"] == "instagram" and j["type"] == "reel"), None)
