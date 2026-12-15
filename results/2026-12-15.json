@@ -358,13 +358,15 @@
      "6b20fc9c144183700c376af9",
      "6b20fc9dd6931892e1e31b51"
     ],
+    "buffer_post_id": "6b20fca09500d710273fef40",
     "sent_due": "",
     "sent_mode": "shareNow"
    },
    "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-15T08:38:54.878272Z"
+   "scheduled_for": "2026-12-15T03:27:40-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-15T08:39:06.287350Z"
   },
   "2026-12-15_2026-12-08_facebook_photo2": {
    "attempts": 1,
