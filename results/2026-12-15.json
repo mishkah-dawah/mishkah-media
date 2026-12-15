@@ -188,6 +188,17 @@
    "updated": "2026-12-15T08:30:48.124342Z",
    "url": null
   },
+  "2026-12-15_2026-12-07_youtube_short": {
+   "attempts": 1,
+   "claimed_at": "2026-12-15T08:31:24Z",
+   "error": null,
+   "error_code": null,
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-15T08:31:24.983467Z"
+  },
   "2026-12-15_2026-12-08_instagram_carousel": {
    "attempts": 1,
    "claimed_at": "2026-12-15T08:31:01Z",
