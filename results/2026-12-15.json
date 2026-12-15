@@ -239,6 +239,17 @@
    "state": "failed",
    "updated": "2026-12-15T08:31:29.743150Z"
   },
+  "2026-12-15_2026-12-08_facebook_reel": {
+   "attempts": 1,
+   "claimed_at": "2026-12-15T08:31:50Z",
+   "error": null,
+   "error_code": null,
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-15T08:31:51.018153Z"
+  },
   "2026-12-15_2026-12-08_instagram_carousel": {
    "attempts": 1,
    "claimed_at": "2026-12-15T08:31:01Z",
