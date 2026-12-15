@@ -248,13 +248,16 @@
     "asset_ids": [
      "6b20faf8910b86d5274138a7"
     ],
+    "buffer_post_id": "6b20fafb2c565a3e24d3a517",
     "sent_due": "",
     "sent_mode": "shareNow"
    },
+   "published_at": "2026-12-15T08:32:03.773Z",
    "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-15T08:31:54.452669Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-15T08:32:04.394553Z",
+   "url": "https://facebook.com/1405953215929966_122117175147524833"
   },
   "2026-12-15_2026-12-08_instagram_carousel": {
    "attempts": 1,
