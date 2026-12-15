@@ -247,12 +247,14 @@
    "ids": {
     "asset_ids": [
      "6b20faf8910b86d5274138a7"
-    ]
+    ],
+    "sent_due": "",
+    "sent_mode": "shareNow"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-15T08:31:53.210049Z"
+   "updated": "2026-12-15T08:31:54.452669Z"
   },
   "2026-12-15_2026-12-08_instagram_carousel": {
    "attempts": 1,
