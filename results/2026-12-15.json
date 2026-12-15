@@ -203,14 +203,17 @@
    "error_code": null,
    "first_sent_at": "2026-12-15T08:30:42Z",
    "ids": {
+    "platform_post_id": "18400514422167640",
     "zernio_post_id": "6b20fab43b66b902991fcaf0"
    },
+   "published_at": "2026-12-15T08:32:30.801Z",
    "retryable": null,
    "scheduled_for": "2026-12-15T03:27:40-05:00",
    "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-15T08:30:44.923671Z",
-   "url": null
+   "state": "published",
+   "updated": "2026-12-15T08:35:42.546595Z",
+   "url": "https://www.instagram.com/reel/Dg9mwvNBsrN/",
+   "visibility": "public"
   },
   "2026-12-15_2026-12-07_tiktok_video": {
    "attempts": 1,
