@@ -6,11 +6,17 @@
    "claimed_at": "2026-12-16T14:37:57Z",
    "error": null,
    "error_code": null,
-   "ids": {},
+   "ids": {
+    "asset_ids": [
+     "6b22a248c2e2e15c21bc1684",
+     "6b22a249c2e2e15c21bc1687",
+     "6b22a24961ffcd14a4e3f47d"
+    ]
+   },
    "retryable": null,
-   "stage": "creating",
+   "stage": "uploading",
    "state": "claimed",
-   "updated": "2026-12-16T14:37:58.305604Z"
+   "updated": "2026-12-16T14:38:02.646542Z"
   },
   "2026-12-16_2026-12-06-02_facebook_reel": {
    "attempts": 1,
