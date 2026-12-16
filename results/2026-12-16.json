@@ -16,11 +16,13 @@
     "sent_due": "2026-12-16T15:00:00.000Z",
     "sent_mode": "customScheduled"
    },
+   "published_at": "2026-12-16T15:00:56.586Z",
    "retryable": null,
    "scheduled_for": "2026-12-16T10:00:00-05:00",
-   "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-16T14:38:06.447586Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-16T22:20:05.793516Z",
+   "url": "https://www.facebook.com/122117170893524833/posts/122117414871524833"
   },
   "2026-12-16_2026-12-06-02_facebook_reel": {
    "attempts": 1,
