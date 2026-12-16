@@ -11,12 +11,14 @@
      "6b22a248c2e2e15c21bc1684",
      "6b22a249c2e2e15c21bc1687",
      "6b22a24961ffcd14a4e3f47d"
-    ]
+    ],
+    "sent_due": "2026-12-16T15:00:00.000Z",
+    "sent_mode": "customScheduled"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-16T14:38:02.646542Z"
+   "updated": "2026-12-16T14:38:04.379322Z"
   },
   "2026-12-16_2026-12-06-02_facebook_reel": {
    "attempts": 1,
