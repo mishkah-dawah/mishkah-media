@@ -92,13 +92,16 @@
     "asset_ids": [
      "6b230e98e93f7bbfbf6f45a2"
     ],
+    "buffer_post_id": "6b230e9b9d055cc19da5501a",
     "sent_due": "",
     "sent_mode": "shareNow"
    },
+   "published_at": "2026-12-16T22:20:13.584Z",
    "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-16T22:20:10.694385Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-16T22:20:14.075654Z",
+   "url": "https://www.youtube.com/watch?v=ngXG7djAsT4"
   }
  },
  "v": 1
