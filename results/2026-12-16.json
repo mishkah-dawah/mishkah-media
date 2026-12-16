@@ -91,12 +91,14 @@
    "ids": {
     "asset_ids": [
      "6b230e98e93f7bbfbf6f45a2"
-    ]
+    ],
+    "sent_due": "",
+    "sent_mode": "shareNow"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-16T22:20:09.636386Z"
+   "updated": "2026-12-16T22:20:10.694385Z"
   }
  },
  "v": 1
