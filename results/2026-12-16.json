@@ -12,13 +12,15 @@
      "6b22a249c2e2e15c21bc1687",
      "6b22a24961ffcd14a4e3f47d"
     ],
+    "buffer_post_id": "6b22a24e5706401b798cbe33",
     "sent_due": "2026-12-16T15:00:00.000Z",
     "sent_mode": "customScheduled"
    },
    "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-16T14:38:04.379322Z"
+   "scheduled_for": "2026-12-16T10:00:00-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-16T14:38:06.447586Z"
   },
   "2026-12-16_2026-12-06-02_facebook_reel": {
    "attempts": 1,
