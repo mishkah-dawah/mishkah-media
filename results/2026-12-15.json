@@ -364,11 +364,13 @@
     "sent_due": "",
     "sent_mode": "shareNow"
    },
+   "published_at": "2026-12-15T08:39:08.069Z",
    "retryable": null,
    "scheduled_for": "2026-12-15T03:27:40-05:00",
-   "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-15T08:39:06.287350Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-16T03:20:35.279764Z",
+   "url": "https://www.facebook.com/122117170893524833/posts/122117179953524833"
   },
   "2026-12-15_2026-12-08_facebook_photo2": {
    "attempts": 1,
