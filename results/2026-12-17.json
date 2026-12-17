@@ -7,11 +7,15 @@
    "error": null,
    "error_code": null,
    "first_sent_at": "2026-12-17T15:25:50Z",
-   "ids": {},
+   "ids": {
+    "zernio_post_id": "6b23ff002f125ff8c71a12c7"
+   },
    "retryable": null,
-   "stage": "creating",
-   "state": "claimed",
-   "updated": "2026-12-17T15:25:50.472706Z"
+   "scheduled_for": "2026-12-17T10:00:00-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-17T15:25:53.417154Z",
+   "url": null
   }
  },
  "v": 1
