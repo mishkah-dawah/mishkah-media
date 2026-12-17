@@ -21,6 +21,18 @@
    "updated": "2026-12-17T15:26:10.587570Z",
    "url": "https://facebook.com/1405953215929966_122117578647524833"
   },
+  "2026-12-17_2026-12-07-02_instagram_carousel": {
+   "attempts": 1,
+   "claimed_at": "2026-12-17T15:26:11Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-17T15:26:11Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-17T15:26:12.076656Z"
+  },
   "2026-12-17_2026-12-07-02_instagram_reel": {
    "attempts": 1,
    "claimed_at": "2026-12-17T15:25:50Z",
