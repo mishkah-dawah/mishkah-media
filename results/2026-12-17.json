@@ -10,13 +10,16 @@
     "asset_ids": [
      "6b23ff04a2b42edd6b8afcd9"
     ],
+    "buffer_post_id": "6b23ff083cc45767922b5817",
     "sent_due": "",
     "sent_mode": "shareNow"
    },
+   "published_at": "2026-12-17T15:26:09.407Z",
    "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-17T15:25:59.185127Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-17T15:26:10.587570Z",
+   "url": "https://facebook.com/1405953215929966_122117578647524833"
   },
   "2026-12-17_2026-12-07-02_instagram_reel": {
    "attempts": 1,
