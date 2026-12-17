@@ -11,12 +11,14 @@
      "6b23ff19a2b42edd6b8afd00",
      "6b23ff1a62f548951f43ae59",
      "6b23ff1bbc952519484eba56"
-    ]
+    ],
+    "sent_due": "",
+    "sent_mode": "shareNow"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-17T15:26:19.774666Z"
+   "updated": "2026-12-17T15:26:20.983839Z"
   },
   "2026-12-17_2026-12-07-02_facebook_reel": {
    "attempts": 1,
