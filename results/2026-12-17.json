@@ -87,11 +87,15 @@
    "error": null,
    "error_code": null,
    "first_sent_at": "2026-12-17T23:15:45Z",
-   "ids": {},
+   "ids": {
+    "zernio_post_id": "6b246d23e4c0bfab45113fe9"
+   },
    "retryable": null,
-   "stage": "creating",
-   "state": "claimed",
-   "updated": "2026-12-17T23:15:45.404586Z"
+   "scheduled_for": "2026-12-17T18:00:00-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-17T23:15:48.166300Z",
+   "url": null
   },
   "2026-12-17_2026-12-08_youtube_short": {
    "attempts": 0,
