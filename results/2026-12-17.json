@@ -12,13 +12,16 @@
      "6b23ff1a62f548951f43ae59",
      "6b23ff1bbc952519484eba56"
     ],
+    "buffer_post_id": "6b23ff1e3cc45767922b6029",
     "sent_due": "",
     "sent_mode": "shareNow"
    },
+   "published_at": "2026-12-17T15:26:31.093Z",
    "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-17T15:26:20.983839Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-17T15:26:31.989823Z",
+   "url": "https://facebook.com/1405953215929966_122117578797524833"
   },
   "2026-12-17_2026-12-07-02_facebook_reel": {
    "attempts": 1,
