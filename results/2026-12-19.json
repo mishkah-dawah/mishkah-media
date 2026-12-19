@@ -6,11 +6,15 @@
    "claimed_at": "2026-12-19T20:42:03Z",
    "error": null,
    "error_code": null,
-   "ids": {},
+   "ids": {
+    "asset_ids": [
+     "6b26ec1e53e02395497b967e"
+    ]
+   },
    "retryable": null,
-   "stage": "creating",
+   "stage": "uploading",
    "state": "claimed",
-   "updated": "2026-12-19T20:42:04.260688Z"
+   "updated": "2026-12-19T20:42:08.264558Z"
   }
  },
  "v": 1
