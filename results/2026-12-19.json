@@ -9,12 +9,14 @@
    "ids": {
     "asset_ids": [
      "6b26ec1e53e02395497b967e"
-    ]
+    ],
+    "sent_due": "2026-12-19T21:00:00.000Z",
+    "sent_mode": "customScheduled"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-19T20:42:08.264558Z"
+   "updated": "2026-12-19T20:42:09.497714Z"
   }
  },
  "v": 1
