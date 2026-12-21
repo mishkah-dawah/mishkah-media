@@ -40,6 +40,17 @@
    "updated": "2026-12-21T16:09:01.035155Z",
    "url": "https://www.instagram.com/reel/DhNwWV1haCW/",
    "visibility": "public"
+  },
+  "2026-12-21_scholar-2026-12-09_youtube_short": {
+   "attempts": 1,
+   "claimed_at": "2026-12-21T16:09:04Z",
+   "error": null,
+   "error_code": null,
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-21T16:09:08.135824Z"
   }
  },
  "v": 1
