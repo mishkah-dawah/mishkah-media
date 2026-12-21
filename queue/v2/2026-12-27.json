@@ -1,0 +1,58 @@
+{
+ "v": 2,
+ "day": "2026-12-27",
+ "timezone": "America/New_York",
+ "jobs": [
+  {
+   "key": "2026-12-27_scholar-2026-11-18_instagram_reel",
+   "post_id": "scholar-2026-11-18",
+   "platform": "instagram",
+   "type": "reel",
+   "due": "2026-12-27T10:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · Parents: right next to Allah's right",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby: only if no new post that day)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/scholar/2026-11-18-ibn-baz-parents-right-next-to-allahs-right/mishkah-scholar-2026-11-18.mp4"
+   ],
+   "caption": "Shaykh ʿAbd al-ʿAzīz ibn Bāz (may Allah have mercy on him) explains, from the Quran and an authentic hadith, how great the right of parents is With Arabic and English subtitles.\n\nQuran: Luqmān 31:14, end of the ayah · Translation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nShaykh's words: translation of meaning by Mishkah\nAudio: binbaz.org.sa (Nur ʿala ad-Darb)\nPhoto: ruedi häberli / Unsplash\n\n#IbnBaz #Parents #Family #GoodCharacter #Islam",
+   "title": "",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2026-12-27_scholar-2026-11-18_facebook_reel",
+   "post_id": "scholar-2026-11-18",
+   "platform": "facebook",
+   "type": "reel",
+   "due": "2026-12-27T10:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · Parents: right next to Allah's right",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby: only if no new post that day)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/scholar/2026-11-18-ibn-baz-parents-right-next-to-allahs-right/mishkah-scholar-2026-11-18.mp4"
+   ],
+   "caption": "Shaykh ʿAbd al-ʿAzīz ibn Bāz (may Allah have mercy on him) explains, from the Quran and an authentic hadith, how great the right of parents is With Arabic and English subtitles.\n\nQuran: Luqmān 31:14, end of the ayah · Translation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nShaykh's words: translation of meaning by Mishkah\nAudio: binbaz.org.sa (Nur ʿala ad-Darb)\nPhoto: ruedi häberli / Unsplash\n\n#IbnBaz #Parents #Family #GoodCharacter #Islam",
+   "title": "Shaykh Ibn Bāz: Parents: right next to Allah's right",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2026-12-27_scholar-2026-11-18_tiktok_video",
+   "post_id": "scholar-2026-11-18",
+   "platform": "tiktok",
+   "type": "video",
+   "due": "2026-12-27T18:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · Parents: right next to Allah's right",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby: only if no new post that day)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/scholar/2026-11-18-ibn-baz-parents-right-next-to-allahs-right/mishkah-scholar-2026-11-18.mp4"
+   ],
+   "caption": "Shaykh Ibn Bāz: Parents: right next to Allah's right. Audio: binbaz.org.sa. #IbnBaz #Parents #Family #GoodCharacter #Islam",
+   "title": "Shaykh Ibn Bāz: Parents: right next to Allah's right",
+   "description": "",
+   "standby": true
+  }
+ ]
+}

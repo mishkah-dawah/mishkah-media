@@ -1,0 +1,58 @@
+{
+ "v": 2,
+ "day": "2026-12-25",
+ "timezone": "America/New_York",
+ "jobs": [
+  {
+   "key": "2026-12-25_scholar-2026-11-17_instagram_reel",
+   "post_id": "scholar-2026-11-17",
+   "platform": "instagram",
+   "type": "reel",
+   "due": "2026-12-25T10:00:00-05:00",
+   "label": "Shaykh Ibn ʿUthaymīn · Why the Last Day changes you",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby: only if no new post that day)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/scholar/2026-11-17-ibn-uthaymeen-why-the-last-day-changes-you/mishkah-scholar-2026-11-17.mp4"
+   ],
+   "caption": "Shaykh Muḥammad ibn Ṣāliḥ al-ʿUthaymīn (may Allah have mercy on him) answers a listener: what does believing in the Last Day do to a Muslim's faith and deeds? With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binothaimeen.net (Nur ʿala ad-Darb)\nPhoto: Pascal Debrunner / Unsplash\n\n#IbnUthaymeen #LastDay #Hereafter #Faith #Islam",
+   "title": "",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2026-12-25_scholar-2026-11-17_facebook_reel",
+   "post_id": "scholar-2026-11-17",
+   "platform": "facebook",
+   "type": "reel",
+   "due": "2026-12-25T10:00:00-05:00",
+   "label": "Shaykh Ibn ʿUthaymīn · Why the Last Day changes you",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby: only if no new post that day)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/scholar/2026-11-17-ibn-uthaymeen-why-the-last-day-changes-you/mishkah-scholar-2026-11-17.mp4"
+   ],
+   "caption": "Shaykh Muḥammad ibn Ṣāliḥ al-ʿUthaymīn (may Allah have mercy on him) answers a listener: what does believing in the Last Day do to a Muslim's faith and deeds? With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binothaimeen.net (Nur ʿala ad-Darb)\nPhoto: Pascal Debrunner / Unsplash\n\n#IbnUthaymeen #LastDay #Hereafter #Faith #Islam",
+   "title": "Shaykh Ibn ʿUthaymīn: Why the Last Day changes you",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2026-12-25_scholar-2026-11-17_tiktok_video",
+   "post_id": "scholar-2026-11-17",
+   "platform": "tiktok",
+   "type": "video",
+   "due": "2026-12-25T18:00:00-05:00",
+   "label": "Shaykh Ibn ʿUthaymīn · Why the Last Day changes you",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby: only if no new post that day)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/scholar/2026-11-17-ibn-uthaymeen-why-the-last-day-changes-you/mishkah-scholar-2026-11-17.mp4"
+   ],
+   "caption": "Shaykh Ibn ʿUthaymīn: Why the Last Day changes you. Audio: binothaimeen.net. #IbnUthaymeen #LastDay #Hereafter #Faith #Islam",
+   "title": "Shaykh Ibn ʿUthaymīn: Why the Last Day changes you",
+   "description": "",
+   "standby": true
+  }
+ ]
+}
