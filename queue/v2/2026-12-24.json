@@ -4,55 +4,65 @@
  "timezone": "America/New_York",
  "jobs": [
   {
-   "key": "2026-12-24_2026-11-12_instagram_reel",
-   "post_id": "2026-11-12",
+   "key": "2026-12-24_2026-12-08-02_youtube_short",
+   "post_id": "2026-12-08-02",
+   "platform": "youtube",
+   "type": "short",
+   "due": "2026-12-24T16:00:00-05:00",
+   "label": "Sahih Muslim 791",
+   "repost": false,
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/bb826432abc3fbef8aadaec713cbee5c2ae24abf/posts/2026-12-08-02/mishkah-2026-12-08-02-reel.mp4"
+   ],
+   "caption": "",
+   "title": "Keep up with the Quran | Sahih Muslim 791 | Hadith in English #Shorts",
+   "description": "Abu Mūsa al-Ash‘ari (may Allah be pleased with him) reported: The Prophet (may Allah’s peace and blessings be upon him) said: \"Keep reciting this Qur'an regularly, for by the One in Whose Hand is the soul of Muhammad, it slips away faster than camels from their tying ropes.\"\n— Sahih Muslim 791 · Sahih\n\nExplanation (HadeethEnc.com; English: translation of the meaning by Mishkah, reviewed):\nThe Prophet (may Allah's peace and blessings be upon him) commanded us to keep up with the Qur'an and recite it regularly, so that one does not forget it after having memorized it. He stressed this by swearing that the Qur'an slips away and leaves the memory faster than camels that are tied, that is, tied with a rope around the middle of the foreleg: if a person keeps watch over them, he keeps them, and if he lets them loose, they go away and are lost.\nCheck the source: https://hadeethenc.com/en/browse/hadith/5907\n\nBenefits from the hadith (HadeethEnc.com; English by Mishkah, reviewed):\n• If someone who has memorized the Qur'an keeps reciting it again and again, it stays memorized in his heart; otherwise, it leaves him and he forgets it.\n• Among the benefits of keeping up with the Qur'an: reward, and being raised in rank on the Day of Resurrection.\n\nHadith Arabic, explanation and benefits: HadeethEnc.com. English: translation of the meaning by Mishkah, reviewed and approved by Mishkah.\nPhoto: Maksim Samuilionak / Unsplash\nBackground sound: “fire_embers_large_campfire” by Dynamicell, freesound.org/s/17554 (CC BY 4.0)\nLike, comment, share & subscribe to spread the dawah.\n\n#Hadith #Islam #Shorts",
+   "moved_from": "2026-12-22"
+  },
+  {
+   "key": "2026-12-24_scholar-2026-12-08_instagram_reel",
+   "post_id": "scholar-2026-12-08",
    "platform": "instagram",
    "type": "reel",
    "due": "2026-12-24T10:00:00-05:00",
-   "label": "Al-Kahf 18:45–48",
-   "repost": true,
-   "repost_reason": "24-hour rule (standby: only if no new post that day)",
+   "label": "Shaykh Ibn ʿUthaymīn · Rewarded for the sin you left",
+   "repost": false,
    "media": [
-    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/posts/2026-11-12/mishkah-2026-11-12-reel.mp4"
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/bb826432abc3fbef8aadaec713cbee5c2ae24abf/scholar/2026-12-08-ibn-uthaymeen-rewarded-for-the-sin-you-left/mishkah-scholar-2026-12-08.mp4"
    ],
-   "caption": "And present to them the example of the life of this world, [its being] like rain which We send down from the sky, and the vegetation of the earth mingles with it and [then] it becomes dry remnants, scattered by the winds. And Allāh is ever, over all things, Perfect in Ability. Wealth and children are [but] adornment of the worldly life. But the enduring good deeds are better to your Lord for reward and better for [one's] hope. And [warn of] the Day when We will remove the mountains and you will see the earth exposed, and We will gather them and not leave behind from them anyone. And they will be presented before your Lord in rows, [and He will say], \"You have certainly come to Us just as We created you the first time. But you claimed that We would never make for you an appointment.\"\n— Al-Kahf 18:45–48\n\nRecitation: Muhammad Barhaji.\nMeaning under each ayah in the video: Al-Mukhtasar fi Tafsir al-Qur'an (Tafsir Center for Quranic Studies).\nCheck the meaning (Al-Mukhtasar, official English): https://mokhtasr.com/en/books/319/18/45\nCheck the translation (QuranEnc): https://quranenc.com/en/browse/english_saheeh/18\nTranslation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nPhoto: Azzedine Rouichi / Unsplash\n\n#Quran #Islam #Allah #Reminder #Purpose",
+   "caption": "Shaykh Muḥammad ibn Ṣāliḥ al-ʿUthaymīn (may Allah have mercy on him) answers a listener on the radio programme Nur ʿala ad-Darb: is a person sinful for a bad deed he thinks of but does not do? With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binothaimeen.net\nPhoto: Kurt Cotoaga / Unsplash\n\n#IbnUthaymeen #Mercy #Repentance #Hadith #Islam",
    "title": "",
-   "description": "",
-   "standby": true
+   "description": ""
   },
   {
-   "key": "2026-12-24_2026-11-12_facebook_reel",
-   "post_id": "2026-11-12",
+   "key": "2026-12-24_scholar-2026-12-08_facebook_reel",
+   "post_id": "scholar-2026-12-08",
    "platform": "facebook",
    "type": "reel",
    "due": "2026-12-24T10:00:00-05:00",
-   "label": "Al-Kahf 18:45–48",
-   "repost": true,
-   "repost_reason": "24-hour rule (standby: only if no new post that day)",
+   "label": "Shaykh Ibn ʿUthaymīn · Rewarded for the sin you left",
+   "repost": false,
    "media": [
-    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/posts/2026-11-12/mishkah-2026-11-12-reel.mp4"
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/bb826432abc3fbef8aadaec713cbee5c2ae24abf/scholar/2026-12-08-ibn-uthaymeen-rewarded-for-the-sin-you-left/mishkah-scholar-2026-12-08.mp4"
    ],
-   "caption": "And present to them the example of the life of this world, [its being] like rain which We send down from the sky, and the vegetation of the earth mingles with it and [then] it becomes dry remnants, scattered by the winds. And Allāh is ever, over all things, Perfect in Ability. Wealth and children are [but] adornment of the worldly life. But the enduring good deeds are better to your Lord for reward and better for [one's] hope. And [warn of] the Day when We will remove the mountains and you will see the earth exposed, and We will gather them and not leave behind from them anyone. And they will be presented before your Lord in rows, [and He will say], \"You have certainly come to Us just as We created you the first time. But you claimed that We would never make for you an appointment.\"\n— Al-Kahf 18:45–48\n\nRecitation: Muhammad Barhaji.\nMeaning under each ayah in the video: Al-Mukhtasar fi Tafsir al-Qur'an (Tafsir Center for Quranic Studies).\nCheck the meaning (Al-Mukhtasar, official English): https://mokhtasr.com/en/books/319/18/45\nCheck the translation (QuranEnc): https://quranenc.com/en/browse/english_saheeh/18\nTranslation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nPhoto: Azzedine Rouichi / Unsplash\n\n#Quran #Islam #Allah #Reminder #Purpose",
-   "title": "Like Rain on the Earth · Surah Al-Kahf 18:45–48",
-   "description": "",
-   "standby": true
+   "caption": "Shaykh Muḥammad ibn Ṣāliḥ al-ʿUthaymīn (may Allah have mercy on him) answers a listener on the radio programme Nur ʿala ad-Darb: is a person sinful for a bad deed he thinks of but does not do? With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binothaimeen.net\nPhoto: Kurt Cotoaga / Unsplash\n\n#IbnUthaymeen #Mercy #Repentance #Hadith #Islam",
+   "title": "Shaykh Ibn ʿUthaymīn: Rewarded for the sin you left",
+   "description": ""
   },
   {
-   "key": "2026-12-24_2026-11-12_tiktok_video",
-   "post_id": "2026-11-12",
+   "key": "2026-12-24_scholar-2026-12-08_tiktok_video",
+   "post_id": "scholar-2026-12-08",
    "platform": "tiktok",
    "type": "video",
    "due": "2026-12-24T18:00:00-05:00",
-   "label": "Al-Kahf 18:45–48",
-   "repost": true,
-   "repost_reason": "24-hour rule (standby: only if no new post that day)",
+   "label": "Shaykh Ibn ʿUthaymīn · Rewarded for the sin you left",
+   "repost": false,
    "media": [
-    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/posts/2026-11-12/mishkah-2026-11-12-reel.mp4"
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/bb826432abc3fbef8aadaec713cbee5c2ae24abf/scholar/2026-12-08-ibn-uthaymeen-rewarded-for-the-sin-you-left/mishkah-scholar-2026-12-08.mp4"
    ],
-   "caption": "Surah Al-Kahf 18:45–48: \"And present to them the example…\" Recited by Muhammad Barhaji. Translation: Saheeh International; meaning: Al-Mukhtasar. #Quran #Islam #Allah #Reminder #Purpose",
-   "title": "Like Rain on the Earth · Surah Al-Kahf 18:45–48",
-   "description": "",
-   "standby": true
+   "caption": "Shaykh Ibn ʿUthaymīn: Rewarded for the sin you left. Audio: binothaimeen.net. #IbnUthaymeen #Mercy #Repentance #Hadith #Islam",
+   "title": "Shaykh Ibn ʿUthaymīn: Rewarded for the sin you left",
+   "description": ""
   }
  ]
 }
