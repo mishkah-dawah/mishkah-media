@@ -50,13 +50,15 @@
     "asset_ids": [
      "6b294f25daa8080c06fd3efc"
     ],
+    "buffer_post_id": "6b294f2abafe891b47b2bd60",
     "sent_due": "2026-12-21T21:00:00.000Z",
     "sent_mode": "customScheduled"
    },
    "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-21T16:09:12.382216Z"
+   "scheduled_for": "2026-12-21T16:00:00-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-21T16:09:15.234375Z"
   }
  },
  "v": 1
