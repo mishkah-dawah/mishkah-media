@@ -70,11 +70,13 @@
     "sent_due": "2026-12-21T21:00:00.000Z",
     "sent_mode": "customScheduled"
    },
+   "published_at": "2026-12-21T21:00:58.914Z",
    "retryable": null,
    "scheduled_for": "2026-12-21T16:00:00-05:00",
-   "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-21T16:09:15.234375Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-21T22:59:27.305112Z",
+   "url": "https://www.youtube.com/shorts/50u32SffXQc"
   }
  },
  "v": 1
