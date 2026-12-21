@@ -64,7 +64,11 @@ META = ("instagram", "facebook")   # platforms the (dormant) Meta Graph code can
 BACKEND = {"instagram": "zernio", "facebook": "buffer", "tiktok": "zernio", "youtube": "buffer"}
 BACKENDS = ("meta", "zernio", "buffer")
 LATE_MIN = 90              # a job later than this after its due time is expired, never posted (owner rule)
-ZERNIO_AHEAD_MIN = 60      # a Zernio or Buffer job is sent only when due is this close (so a removed job is cancelled)
+ZERNIO_AHEAD_MIN = 720     # a Zernio or Buffer job is handed over only when due is this close: the platform holds it and posts it on
+                           # time. 12 hours, not 60 minutes: GitHub ran the "every 10 minutes" schedule about 5 times a day
+                           # (gaps up to 11 h, 16-21 Dec 2026), so a 60-minute lead missed jobs. The daily run (about 21:45 New York)
+                           # is still more than 12 h before the first slot (10:00), so it never meets a job already handed over.
+                           # A job taken out of the queue inside these 12 hours needs `post_queue.py cancel` (deletes it there).
 BUFFER_QUEUE_MAX = 10      # Buffer free plan: scheduled posts per channel at one time (never more are made)
 BUFFER_SOON_MIN = 3        # due less than this far ahead (or past): Buffer's shareNow instead of customScheduled
 BUFFER_PENDING = ("scheduled", "sending", "needs_approval")
@@ -1233,7 +1237,7 @@ def due_state(job, t, meta=False):
     due = parse_time(job["due"])
     if t - due > dt.timedelta(minutes=LATE_MIN):
         return "expired"
-    ahead = 0 if meta else ZERNIO_AHEAD_MIN   # Zernio and Buffer jobs are sent up to 60 minutes ahead
+    ahead = 0 if meta else ZERNIO_AHEAD_MIN   # Zernio and Buffer jobs are handed over up to ZERNIO_AHEAD_MIN ahead
     if due - t > dt.timedelta(minutes=ahead):
         return "wait"
     return "go"
