@@ -9,12 +9,14 @@
    "ids": {
     "asset_ids": [
      "6b29f1aa5ef6850642fc9d29"
-    ]
+    ],
+    "sent_due": "2026-12-22T15:00:00.000Z",
+    "sent_mode": "customScheduled"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-22T03:42:35.746954Z"
+   "updated": "2026-12-22T03:42:36.928116Z"
   },
   "2026-12-22_2026-12-08-02_instagram_reel": {
    "attempts": 1,
