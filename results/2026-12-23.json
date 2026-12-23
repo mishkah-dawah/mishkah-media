@@ -35,11 +35,13 @@
     "sent_due": "2026-12-23T15:00:00.000Z",
     "sent_mode": "customScheduled"
    },
+   "published_at": "2026-12-23T15:01:59.271Z",
    "retryable": null,
    "scheduled_for": "2026-12-23T10:00:00-05:00",
-   "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-23T09:10:30.352222Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-23T16:32:11.423096Z",
+   "url": "https://www.facebook.com/122117170893524833/posts/122118637905524833"
   },
   "2026-12-23_2026-12-08-03_facebook_reel": {
    "attempts": 1,
