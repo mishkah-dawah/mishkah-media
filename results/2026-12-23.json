@@ -9,12 +9,14 @@
    "ids": {
     "asset_ids": [
      "6b2b9009119f6d11d6facc93"
-    ]
+    ],
+    "sent_due": "2026-12-23T21:00:00.000Z",
+    "sent_mode": "customScheduled"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-23T09:10:35.076021Z"
+   "updated": "2026-12-23T09:10:36.113651Z"
   },
   "2026-12-23_2026-12-08-03_facebook_photo": {
    "attempts": 1,
