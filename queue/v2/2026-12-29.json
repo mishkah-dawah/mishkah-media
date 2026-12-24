@@ -1,0 +1,58 @@
+{
+ "v": 2,
+ "day": "2026-12-29",
+ "timezone": "America/New_York",
+ "jobs": [
+  {
+   "key": "2026-12-29_scholar-2026-11-16_instagram_reel",
+   "post_id": "scholar-2026-11-16",
+   "platform": "instagram",
+   "type": "reel",
+   "due": "2026-12-29T10:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · Remember Allah everywhere",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/2ec2eb5ea0f65785ba2b6e743642c7b22f0d23de/scholar/2026-11-16-ibn-baz-remember-allah-everywhere/mishkah-scholar-2026-11-16.mp4"
+   ],
+   "caption": "Shaykh ʿAbd al-ʿAzīz ibn Bāz (may Allah have mercy on him) answers a listener about remembering Allah: the best words, and two authentic hadiths on their reward With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binbaz.org.sa (Nur ʿala ad-Darb)\nPhoto: Nick Night / Unsplash\n\n#IbnBaz #Dhikr #RememberAllah #Islam",
+   "title": "",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2026-12-29_scholar-2026-11-16_facebook_reel",
+   "post_id": "scholar-2026-11-16",
+   "platform": "facebook",
+   "type": "reel",
+   "due": "2026-12-29T10:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · Remember Allah everywhere",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/2ec2eb5ea0f65785ba2b6e743642c7b22f0d23de/scholar/2026-11-16-ibn-baz-remember-allah-everywhere/mishkah-scholar-2026-11-16.mp4"
+   ],
+   "caption": "Shaykh ʿAbd al-ʿAzīz ibn Bāz (may Allah have mercy on him) answers a listener about remembering Allah: the best words, and two authentic hadiths on their reward With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binbaz.org.sa (Nur ʿala ad-Darb)\nPhoto: Nick Night / Unsplash\n\n#IbnBaz #Dhikr #RememberAllah #Islam",
+   "title": "Shaykh Ibn Bāz: Remember Allah everywhere",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2026-12-29_scholar-2026-11-16_tiktok_video",
+   "post_id": "scholar-2026-11-16",
+   "platform": "tiktok",
+   "type": "video",
+   "due": "2026-12-29T18:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · Remember Allah everywhere",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/2ec2eb5ea0f65785ba2b6e743642c7b22f0d23de/scholar/2026-11-16-ibn-baz-remember-allah-everywhere/mishkah-scholar-2026-11-16.mp4"
+   ],
+   "caption": "Shaykh Ibn Bāz: Remember Allah everywhere. Audio: binbaz.org.sa. #IbnBaz #Dhikr #RememberAllah #Islam",
+   "title": "Shaykh Ibn Bāz: Remember Allah everywhere",
+   "description": "",
+   "standby": true
+  }
+ ]
+}
