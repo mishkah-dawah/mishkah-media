@@ -10,13 +10,15 @@
     "asset_ids": [
      "6b2cd00a6d3bd61a1126faa9"
     ],
+    "buffer_post_id": "6b2cd00dfbf01ead73fafab7",
     "sent_due": "2026-12-24T15:00:00.000Z",
     "sent_mode": "customScheduled"
    },
    "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-24T07:55:56.601671Z"
+   "scheduled_for": "2026-12-24T10:00:00-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-24T07:55:58.049945Z"
   },
   "2026-12-24_scholar-2026-12-08_instagram_reel": {
    "attempts": 1,
