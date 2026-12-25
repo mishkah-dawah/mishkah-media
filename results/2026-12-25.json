@@ -6,11 +6,15 @@
    "claimed_at": "2026-12-25T07:13:52Z",
    "error": null,
    "error_code": null,
-   "ids": {},
+   "ids": {
+    "asset_ids": [
+     "6b2e17b2514d5c2662e2d2fa"
+    ]
+   },
    "retryable": null,
-   "stage": "creating",
+   "stage": "uploading",
    "state": "claimed",
-   "updated": "2026-12-25T07:13:53.549037Z"
+   "updated": "2026-12-25T07:13:56.220831Z"
   },
   "2026-12-25_scholar-2026-11-17_instagram_reel": {
    "attempts": 1,
