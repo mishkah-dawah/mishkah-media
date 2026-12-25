@@ -14,11 +14,13 @@
     "sent_due": "2026-12-24T21:00:00.000Z",
     "sent_mode": "customScheduled"
    },
+   "published_at": "2026-12-24T21:00:50.126Z",
    "retryable": null,
    "scheduled_for": "2026-12-24T16:00:00-05:00",
-   "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-24T15:15:08.882025Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-25T00:51:25.502342Z",
+   "url": "https://www.youtube.com/shorts/e0DI9IurGqY"
   },
   "2026-12-24_scholar-2026-12-08_facebook_reel": {
    "attempts": 1,
