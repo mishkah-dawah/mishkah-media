@@ -46,14 +46,17 @@
    "error_code": null,
    "first_sent_at": "2026-12-25T07:13:44Z",
    "ids": {
+    "platform_post_id": "18669382045009776",
     "zernio_post_id": "6b2e17ada78163a99681cd4f"
    },
+   "published_at": "2026-12-25T15:09:31.956Z",
    "retryable": null,
    "scheduled_for": "2026-12-25T10:00:00-05:00",
    "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-25T07:13:51.720031Z",
-   "url": null
+   "state": "published",
+   "updated": "2026-12-25T20:16:06.207620Z",
+   "url": "https://www.instagram.com/reel/DhYDeoZs6lx/",
+   "visibility": "public"
   },
   "2026-12-25_scholar-2026-11-17_tiktok_video": {
    "attempts": 1,
