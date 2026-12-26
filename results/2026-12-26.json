@@ -73,6 +73,18 @@
    "updated": "2026-12-26T05:41:23.963483Z",
    "url": null
   },
+  "2026-12-26_2026-12-09_tiktok_video": {
+   "attempts": 1,
+   "claimed_at": "2026-12-26T11:58:58Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-26T11:58:58Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-26T11:58:59.419191Z"
+  },
   "2026-12-26_scholar-2026-12-08_youtube_short": {
    "attempts": 1,
    "claimed_at": "2026-12-26T11:58:48Z",
