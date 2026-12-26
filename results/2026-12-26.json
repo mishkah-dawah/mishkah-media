@@ -1,0 +1,18 @@
+{
+ "day": "2026-12-26",
+ "jobs": {
+  "2026-12-26_2026-12-09_instagram_reel": {
+   "attempts": 1,
+   "claimed_at": "2026-12-26T05:41:17Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-26T05:41:17Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-26T05:41:20.232888Z"
+  }
+ },
+ "v": 1
+}
