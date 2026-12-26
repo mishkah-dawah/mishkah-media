@@ -1,6 +1,17 @@
 {
  "day": "2026-12-26",
  "jobs": {
+  "2026-12-26_2026-12-09_facebook_photo": {
+   "attempts": 1,
+   "claimed_at": "2026-12-26T05:41:36Z",
+   "error": null,
+   "error_code": null,
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-26T05:41:36.388880Z"
+  },
   "2026-12-26_2026-12-09_facebook_reel": {
    "attempts": 1,
    "claimed_at": "2026-12-26T05:41:24Z",
