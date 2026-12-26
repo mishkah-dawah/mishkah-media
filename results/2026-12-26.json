@@ -64,14 +64,17 @@
    "error_code": null,
    "first_sent_at": "2026-12-26T05:41:17Z",
    "ids": {
+    "platform_post_id": "17972200233247365",
     "zernio_post_id": "6b2f53823cc0ef25fdd22b7b"
    },
+   "published_at": "2026-12-26T15:04:37.239Z",
    "retryable": null,
    "scheduled_for": "2026-12-26T10:00:00-05:00",
    "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-26T05:41:23.963483Z",
-   "url": null
+   "state": "published",
+   "updated": "2026-12-26T17:16:00.470931Z",
+   "url": "https://www.instagram.com/reel/DhaoT-evwaW/",
+   "visibility": "public"
   },
   "2026-12-26_2026-12-09_tiktok_video": {
    "attempts": 1,
