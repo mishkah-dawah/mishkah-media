@@ -79,11 +79,15 @@
    "error": null,
    "error_code": null,
    "first_sent_at": "2026-12-26T11:58:58Z",
-   "ids": {},
+   "ids": {
+    "zernio_post_id": "6b2fac04d75aa4e43b6e6e15"
+   },
    "retryable": null,
-   "stage": "creating",
-   "state": "claimed",
-   "updated": "2026-12-26T11:58:59.419191Z"
+   "scheduled_for": "2026-12-26T18:00:00-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-26T11:59:02.503370Z",
+   "url": null
   },
   "2026-12-26_scholar-2026-12-08_youtube_short": {
    "attempts": 1,
