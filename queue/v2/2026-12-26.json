@@ -4,57 +4,6 @@
  "timezone": "America/New_York",
  "jobs": [
   {
-   "key": "2026-12-26_2026-11-13_instagram_reel",
-   "post_id": "2026-11-13",
-   "platform": "instagram",
-   "type": "reel",
-   "due": "2026-12-26T10:00:00-05:00",
-   "label": "Al-An‘ām 6:101–104",
-   "repost": true,
-   "repost_reason": "24-hour rule (standby: only if no new post that day)",
-   "media": [
-    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/posts/2026-11-13/mishkah-2026-11-13-reel.mp4"
-   ],
-   "caption": "[He is] Originator of the heavens and the earth. How could He have a son when He does not have a companion [i.e., wife] and He created all things? And He is, of all things, Knowing. That is Allāh, your Lord; there is no deity except Him, the Creator of all things, so worship Him. And He is Disposer of all things. Vision perceives Him not, but He perceives [all] vision; and He is the Subtle, the Aware. There has come to you enlightenment from your Lord. So whoever will see does so for [the benefit of] his soul, and whoever is blind [does harm] against it. And [say], \"I am not a guardian over you.\"\n— Al-An‘ām 6:101–104\n\nRecitation: Abdulmohsen al-Qasim.\nMeaning under each ayah in the video: Al-Mukhtasar fi Tafsir al-Qur'an (Tafsir Center for Quranic Studies).\nCheck the meaning (Al-Mukhtasar, official English): https://mokhtasr.com/en/books/319/6/101\nCheck the translation (QuranEnc): https://quranenc.com/en/browse/english_saheeh/6\nTranslation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nPhoto: Mohamed B. / Unsplash\n\n#Quran #Islam #Allah #Tawheed #OneGod",
-   "title": "",
-   "description": "",
-   "standby": true
-  },
-  {
-   "key": "2026-12-26_2026-11-13_facebook_reel",
-   "post_id": "2026-11-13",
-   "platform": "facebook",
-   "type": "reel",
-   "due": "2026-12-26T10:00:00-05:00",
-   "label": "Al-An‘ām 6:101–104",
-   "repost": true,
-   "repost_reason": "24-hour rule (standby: only if no new post that day)",
-   "media": [
-    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/posts/2026-11-13/mishkah-2026-11-13-reel.mp4"
-   ],
-   "caption": "[He is] Originator of the heavens and the earth. How could He have a son when He does not have a companion [i.e., wife] and He created all things? And He is, of all things, Knowing. That is Allāh, your Lord; there is no deity except Him, the Creator of all things, so worship Him. And He is Disposer of all things. Vision perceives Him not, but He perceives [all] vision; and He is the Subtle, the Aware. There has come to you enlightenment from your Lord. So whoever will see does so for [the benefit of] his soul, and whoever is blind [does harm] against it. And [say], \"I am not a guardian over you.\"\n— Al-An‘ām 6:101–104\n\nRecitation: Abdulmohsen al-Qasim.\nMeaning under each ayah in the video: Al-Mukhtasar fi Tafsir al-Qur'an (Tafsir Center for Quranic Studies).\nCheck the meaning (Al-Mukhtasar, official English): https://mokhtasr.com/en/books/319/6/101\nCheck the translation (QuranEnc): https://quranenc.com/en/browse/english_saheeh/6\nTranslation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nPhoto: Mohamed B. / Unsplash\n\n#Quran #Islam #Allah #Tawheed #OneGod",
-   "title": "Originator of the Heavens · Surah Al-An‘ām 6:101–104",
-   "description": "",
-   "standby": true
-  },
-  {
-   "key": "2026-12-26_2026-11-13_tiktok_video",
-   "post_id": "2026-11-13",
-   "platform": "tiktok",
-   "type": "video",
-   "due": "2026-12-26T18:00:00-05:00",
-   "label": "Al-An‘ām 6:101–104",
-   "repost": true,
-   "repost_reason": "24-hour rule (standby: only if no new post that day)",
-   "media": [
-    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/ad86edd5a4005a1430008879d3674f0ee0ee5170/posts/2026-11-13/mishkah-2026-11-13-reel.mp4"
-   ],
-   "caption": "Surah Al-An‘ām 6:101–104: \"[He is] Originator of the heavens…\" Recited by Abdulmohsen al-Qasim. Translation: Saheeh International; meaning: Al-Mukhtasar. #Quran #Islam #Allah #Tawheed #OneGod",
-   "title": "Originator of the Heavens · Surah Al-An‘ām 6:101–104",
-   "description": "",
-   "standby": true
-  },
-  {
    "key": "2026-12-26_scholar-2026-12-08_youtube_short",
    "post_id": "scholar-2026-12-08",
    "platform": "youtube",
@@ -69,6 +18,85 @@
    "title": "Rewarded for the sin you left | Shaykh Ibn Uthaymeen | English subtitles #Shorts",
    "description": "Shaykh Muḥammad ibn Ṣāliḥ al-ʿUthaymīn (may Allah have mercy on him) answers a listener on the radio programme Nur ʿala ad-Darb: is a person sinful for a bad deed he thinks of but does not do? With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binothaimeen.net\nPhoto: Kurt Cotoaga / Unsplash\n\n#IbnUthaymeen #Mercy #Repentance #Hadith #Islam #Shorts",
    "moved_from": "2026-12-24"
+  },
+  {
+   "key": "2026-12-26_2026-12-09_instagram_reel",
+   "post_id": "2026-12-09",
+   "platform": "instagram",
+   "type": "reel",
+   "due": "2026-12-26T10:00:00-05:00",
+   "label": "Al-Ḥadīd 57:20–21",
+   "repost": false,
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/64d691afdd9d86358da8ac1b5cf4d9fed5af449b/posts/2026-12-09/mishkah-2026-12-09-reel.mp4"
+   ],
+   "caption": "Know that the life of this world is but amusement and diversion and adornment and boasting to one another and competition in increase of wealth and children - like the example of a rain whose [resulting] plant growth pleases the tillers; then it dries and you see it turned yellow; then it becomes [scattered] debris. And in the Hereafter is severe punishment and forgiveness from Allāh and approval. And what is the worldly life except the enjoyment of delusion. Race [i.e., compete] toward forgiveness from your Lord and a Garden whose width is like the width of the heavens and earth, prepared for those who believed in Allāh and His messengers. That is the bounty of Allāh which He gives to whom He wills, and Allāh is the possessor of great bounty.\n— Al-Ḥadīd 57:20–21\n\nRecitation: Abdulmohsen al-Qasim.\nMeaning under each ayah in the video: Al-Mukhtasar fi Tafsir al-Qur'an (Tafsir Center for Quranic Studies).\nCheck the meaning (Al-Mukhtasar, official English): https://mokhtasr.com/en/books/319/57/20\nCheck the translation (QuranEnc): https://quranenc.com/en/browse/english_saheeh/57\nTranslation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nPhoto: Sébastien Goldberg / Unsplash\nLike, comment, share & follow to spread the dawah.\n\n#Quran #Islam #Allah #Reminder #Purpose",
+   "title": "",
+   "description": ""
+  },
+  {
+   "key": "2026-12-26_2026-12-09_facebook_reel",
+   "post_id": "2026-12-09",
+   "platform": "facebook",
+   "type": "reel",
+   "due": "2026-12-26T10:00:00-05:00",
+   "label": "Al-Ḥadīd 57:20–21",
+   "repost": false,
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/64d691afdd9d86358da8ac1b5cf4d9fed5af449b/posts/2026-12-09/mishkah-2026-12-09-reel.mp4"
+   ],
+   "caption": "Know that the life of this world is but amusement and diversion and adornment and boasting to one another and competition in increase of wealth and children - like the example of a rain whose [resulting] plant growth pleases the tillers; then it dries and you see it turned yellow; then it becomes [scattered] debris. And in the Hereafter is severe punishment and forgiveness from Allāh and approval. And what is the worldly life except the enjoyment of delusion. Race [i.e., compete] toward forgiveness from your Lord and a Garden whose width is like the width of the heavens and earth, prepared for those who believed in Allāh and His messengers. That is the bounty of Allāh which He gives to whom He wills, and Allāh is the possessor of great bounty.\n— Al-Ḥadīd 57:20–21\n\nRecitation: Abdulmohsen al-Qasim.\nMeaning under each ayah in the video: Al-Mukhtasar fi Tafsir al-Qur'an (Tafsir Center for Quranic Studies).\nCheck the meaning (Al-Mukhtasar, official English): https://mokhtasr.com/en/books/319/57/20\nCheck the translation (QuranEnc): https://quranenc.com/en/browse/english_saheeh/57\nTranslation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nPhoto: Sébastien Goldberg / Unsplash\nLike, comment, share & follow to spread the dawah.\n\n#Quran #Islam #Allah #Reminder #Purpose",
+   "title": "Race to Forgiveness · Surah Al-Ḥadīd 57:20–21",
+   "description": ""
+  },
+  {
+   "key": "2026-12-26_2026-12-09_tiktok_video",
+   "post_id": "2026-12-09",
+   "platform": "tiktok",
+   "type": "video",
+   "due": "2026-12-26T18:00:00-05:00",
+   "label": "Al-Ḥadīd 57:20–21",
+   "repost": false,
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/64d691afdd9d86358da8ac1b5cf4d9fed5af449b/posts/2026-12-09/mishkah-2026-12-09-reel.mp4"
+   ],
+   "caption": "Surah Al-Ḥadīd 57:20–21: \"Know that the life of this…\" Recited by Abdulmohsen al-Qasim. Translation: Saheeh International; meaning: Al-Mukhtasar. Like, comment, share & follow to spread the dawah. #Quran #Islam #Allah #Reminder #Purpose",
+   "title": "Race to Forgiveness · Surah Al-Ḥadīd 57:20–21",
+   "description": ""
+  },
+  {
+   "key": "2026-12-26_2026-12-09_instagram_carousel",
+   "post_id": "2026-12-09",
+   "platform": "instagram",
+   "type": "carousel",
+   "due": "2026-12-26T10:00:00-05:00",
+   "label": "Al-Ḥadīd 57:20–21",
+   "repost": false,
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/64d691afdd9d86358da8ac1b5cf4d9fed5af449b/posts/2026-12-09/mishkah-2026-12-09-slide-1.png",
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/64d691afdd9d86358da8ac1b5cf4d9fed5af449b/posts/2026-12-09/mishkah-2026-12-09-slide-2.png",
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/64d691afdd9d86358da8ac1b5cf4d9fed5af449b/posts/2026-12-09/mishkah-2026-12-09-slide-3.png"
+   ],
+   "caption": "Know that the life of this world is but amusement and diversion and adornment and boasting to one another and competition in increase of wealth and children - like the example of a rain whose [resulting] plant growth pleases the tillers; then it dries and you see it turned yellow; then it becomes [scattered] debris. And in the Hereafter is severe punishment and forgiveness from Allāh and approval. And what is the worldly life except the enjoyment of delusion. Race [i.e., compete] toward forgiveness from your Lord and a Garden whose width is like the width of the heavens and earth, prepared for those who believed in Allāh and His messengers. That is the bounty of Allāh which He gives to whom He wills, and Allāh is the possessor of great bounty.\n— Al-Ḥadīd 57:20–21\n\nMeaning on each slide: Al-Mukhtasar fi Tafsir al-Qur'an (Tafsir Center for Quranic Studies).\nCheck the meaning (Al-Mukhtasar, official English): https://mokhtasr.com/en/books/319/57/20\nCheck the translation (QuranEnc): https://quranenc.com/en/browse/english_saheeh/57\nTranslation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nPhoto: Sébastien Goldberg / Unsplash\nLike, comment, share & follow to spread the dawah.\n\n#Quran #Islam #Allah #Reminder #Purpose",
+   "title": "",
+   "description": ""
+  },
+  {
+   "key": "2026-12-26_2026-12-09_facebook_photo",
+   "post_id": "2026-12-09",
+   "platform": "facebook",
+   "type": "photo",
+   "due": "2026-12-26T10:00:00-05:00",
+   "label": "Al-Ḥadīd 57:20–21",
+   "repost": false,
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/64d691afdd9d86358da8ac1b5cf4d9fed5af449b/posts/2026-12-09/mishkah-2026-12-09-slide-1.png",
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/64d691afdd9d86358da8ac1b5cf4d9fed5af449b/posts/2026-12-09/mishkah-2026-12-09-slide-2.png",
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/64d691afdd9d86358da8ac1b5cf4d9fed5af449b/posts/2026-12-09/mishkah-2026-12-09-slide-3.png"
+   ],
+   "title": "",
+   "description": "",
+   "caption": "Know that the life of this world is but amusement and diversion and adornment and boasting to one another and competition in increase of wealth and children - like the example of a rain whose [resulting] plant growth pleases the tillers; then it dries and you see it turned yellow; then it becomes [scattered] debris. And in the Hereafter is severe punishment and forgiveness from Allāh and approval. And what is the worldly life except the enjoyment of delusion. Race [i.e., compete] toward forgiveness from your Lord and a Garden whose width is like the width of the heavens and earth, prepared for those who believed in Allāh and His messengers. That is the bounty of Allāh which He gives to whom He wills, and Allāh is the possessor of great bounty.\n— Al-Ḥadīd 57:20–21\n\nMeaning on each slide: Al-Mukhtasar fi Tafsir al-Qur'an (Tafsir Center for Quranic Studies).\nCheck the meaning (Al-Mukhtasar, official English): https://mokhtasr.com/en/books/319/57/20\nCheck the translation (QuranEnc): https://quranenc.com/en/browse/english_saheeh/57\nTranslation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nPhoto: Sébastien Goldberg / Unsplash\nLike, comment, share & follow to spread the dawah.\n\n#Quran #Islam #Allah #Reminder #Purpose"
   }
  ]
 }
