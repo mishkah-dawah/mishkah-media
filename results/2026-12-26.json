@@ -20,6 +20,18 @@
    "state": "scheduled",
    "updated": "2026-12-26T05:41:30.901719Z"
   },
+  "2026-12-26_2026-12-09_instagram_carousel": {
+   "attempts": 1,
+   "claimed_at": "2026-12-26T05:41:31Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-26T05:41:31Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-26T05:41:32.117996Z"
+  },
   "2026-12-26_2026-12-09_instagram_reel": {
    "attempts": 1,
    "claimed_at": "2026-12-26T05:41:17Z",
