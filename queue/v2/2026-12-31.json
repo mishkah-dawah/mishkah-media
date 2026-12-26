@@ -1,0 +1,58 @@
+{
+ "v": 2,
+ "day": "2026-12-31",
+ "timezone": "America/New_York",
+ "jobs": [
+  {
+   "key": "2026-12-31_scholar-2026-11-19_instagram_reel",
+   "post_id": "scholar-2026-11-19",
+   "platform": "instagram",
+   "type": "reel",
+   "due": "2026-12-31T10:00:00-05:00",
+   "label": "Shaykh Ibn ʿUthaymīn · Starting to practise? Choose your friends",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/264a1565d71abd6b9838aca53eac1a315c103836/scholar/2026-11-19-ibn-uthaymeen-starting-to-practise-choose-your-friends/mishkah-scholar-2026-11-19.mp4"
+   ],
+   "caption": "Shaykh Muḥammad ibn Ṣāliḥ al-ʿUthaymīn (may Allah have mercy on him) advises a young man who has just started practising Islam: stay firm and keep good company With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binothaimeen.net (Open Door meeting)\nPhoto: Pedro Kümmel / Unsplash\n\n#IbnUthaymeen #NewMuslim #GoodCompany #Islam",
+   "title": "",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2026-12-31_scholar-2026-11-19_facebook_reel",
+   "post_id": "scholar-2026-11-19",
+   "platform": "facebook",
+   "type": "reel",
+   "due": "2026-12-31T10:00:00-05:00",
+   "label": "Shaykh Ibn ʿUthaymīn · Starting to practise? Choose your friends",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/264a1565d71abd6b9838aca53eac1a315c103836/scholar/2026-11-19-ibn-uthaymeen-starting-to-practise-choose-your-friends/mishkah-scholar-2026-11-19.mp4"
+   ],
+   "caption": "Shaykh Muḥammad ibn Ṣāliḥ al-ʿUthaymīn (may Allah have mercy on him) advises a young man who has just started practising Islam: stay firm and keep good company With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binothaimeen.net (Open Door meeting)\nPhoto: Pedro Kümmel / Unsplash\n\n#IbnUthaymeen #NewMuslim #GoodCompany #Islam",
+   "title": "Shaykh Ibn ʿUthaymīn: Starting to practise? Choose your friends",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2026-12-31_scholar-2026-11-19_tiktok_video",
+   "post_id": "scholar-2026-11-19",
+   "platform": "tiktok",
+   "type": "video",
+   "due": "2026-12-31T18:00:00-05:00",
+   "label": "Shaykh Ibn ʿUthaymīn · Starting to practise? Choose your friends",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/264a1565d71abd6b9838aca53eac1a315c103836/scholar/2026-11-19-ibn-uthaymeen-starting-to-practise-choose-your-friends/mishkah-scholar-2026-11-19.mp4"
+   ],
+   "caption": "Shaykh Ibn ʿUthaymīn: Starting to practise? Choose your friends. Audio: binothaimeen.net. #IbnUthaymeen #NewMuslim #GoodCompany #Islam",
+   "title": "Shaykh Ibn ʿUthaymīn: Starting to practise? Choose your friends",
+   "description": "",
+   "standby": true
+  }
+ ]
+}
