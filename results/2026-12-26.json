@@ -10,13 +10,15 @@
     "asset_ids": [
      "6b2f53877a06cb8c3980fcf4"
     ],
+    "buffer_post_id": "6b2f538a20526577bba69920",
     "sent_due": "2026-12-26T15:00:00.000Z",
     "sent_mode": "customScheduled"
    },
    "retryable": null,
-   "stage": "publishing",
-   "state": "claimed",
-   "updated": "2026-12-26T05:41:29.570801Z"
+   "scheduled_for": "2026-12-26T10:00:00-05:00",
+   "stage": "sent",
+   "state": "scheduled",
+   "updated": "2026-12-26T05:41:30.901719Z"
   },
   "2026-12-26_2026-12-09_instagram_reel": {
    "attempts": 1,
