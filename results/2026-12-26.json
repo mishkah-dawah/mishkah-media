@@ -90,14 +90,17 @@
    "error_code": null,
    "first_sent_at": "2026-12-26T11:58:58Z",
    "ids": {
+    "platform_post_id": "7723751897416371463",
     "zernio_post_id": "6b2fac04d75aa4e43b6e6e15"
    },
+   "published_at": "2026-12-26T23:10:26.393Z",
    "retryable": null,
    "scheduled_for": "2026-12-26T18:00:00-05:00",
    "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-26T11:59:02.503370Z",
-   "url": null
+   "state": "published",
+   "updated": "2026-12-27T00:16:03.474450Z",
+   "url": "https://www.tiktok.com/@mishkah_dawah/video/7723751897416371463",
+   "visibility": "public"
   },
   "2026-12-26_scholar-2026-12-08_youtube_short": {
    "attempts": 1,
