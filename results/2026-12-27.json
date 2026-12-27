@@ -54,6 +54,18 @@
    "state": "scheduled",
    "updated": "2026-12-27T05:49:32.792611Z",
    "url": null
+  },
+  "2026-12-27_scholar-2026-11-18_tiktok_video": {
+   "attempts": 1,
+   "claimed_at": "2026-12-27T12:10:49Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-27T12:10:49Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-27T12:10:49.931114Z"
   }
  },
  "v": 1
