@@ -112,11 +112,13 @@
     "sent_due": "2026-12-26T21:00:00.000Z",
     "sent_mode": "customScheduled"
    },
+   "published_at": "2026-12-26T21:00:55.382Z",
    "retryable": null,
    "scheduled_for": "2026-12-26T16:00:00-05:00",
-   "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-26T11:58:57.899359Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-27T00:16:00.778919Z",
+   "url": "https://www.youtube.com/shorts/Fe-fiMnBOrE"
   }
  },
  "v": 1
