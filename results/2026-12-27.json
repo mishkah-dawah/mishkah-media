@@ -1,0 +1,18 @@
+{
+ "day": "2026-12-27",
+ "jobs": {
+  "2026-12-27_scholar-2026-11-18_instagram_reel": {
+   "attempts": 1,
+   "claimed_at": "2026-12-27T05:49:25Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-27T05:49:25Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-27T05:49:29.180326Z"
+  }
+ },
+ "v": 1
+}
