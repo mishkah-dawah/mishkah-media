@@ -40,6 +40,18 @@
    "updated": "2026-12-29T17:54:33.847462Z",
    "url": "https://www.instagram.com/reel/DhiW6GsRtxg/",
    "visibility": "public"
+  },
+  "2026-12-29_scholar-2026-11-16_tiktok_video": {
+   "attempts": 1,
+   "claimed_at": "2026-12-29T17:54:37Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-29T17:54:37Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-29T17:54:40.103533Z"
   }
  },
  "v": 1
