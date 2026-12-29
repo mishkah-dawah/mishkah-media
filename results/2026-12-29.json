@@ -9,12 +9,14 @@
    "ids": {
     "asset_ids": [
      "6b3385a7366ceb3c11b46748"
-    ]
+    ],
+    "sent_due": "2026-12-29T15:00:00.000Z",
+    "sent_mode": "customScheduled"
    },
    "retryable": null,
-   "stage": "uploading",
+   "stage": "publishing",
    "state": "claimed",
-   "updated": "2026-12-29T10:04:25.282390Z"
+   "updated": "2026-12-29T10:04:26.309410Z"
   },
   "2026-12-29_scholar-2026-11-16_instagram_reel": {
    "attempts": 1,
