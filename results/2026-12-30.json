@@ -40,6 +40,18 @@
    "updated": "2026-12-30T18:08:37.712521Z",
    "url": "https://www.instagram.com/reel/Dhk7kbnhKpH/",
    "visibility": "public"
+  },
+  "2026-12-30_2026-11-12_tiktok_video": {
+   "attempts": 1,
+   "claimed_at": "2026-12-30T18:08:41Z",
+   "error": null,
+   "error_code": null,
+   "first_sent_at": "2026-12-30T18:08:41Z",
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-30T18:08:44.161491Z"
   }
  },
  "v": 1
