@@ -1,6 +1,17 @@
 {
  "day": "2026-12-31",
  "jobs": {
+  "2026-12-31_scholar-2026-11-19_facebook_reel": {
+   "attempts": 1,
+   "claimed_at": "2026-12-31T03:51:40Z",
+   "error": null,
+   "error_code": null,
+   "ids": {},
+   "retryable": null,
+   "stage": "creating",
+   "state": "claimed",
+   "updated": "2026-12-31T03:51:41.462557Z"
+  },
   "2026-12-31_scholar-2026-11-19_instagram_reel": {
    "attempts": 1,
    "claimed_at": "2026-12-31T03:51:33Z",
