@@ -1,0 +1,58 @@
+{
+ "v": 2,
+ "day": "2027-01-02",
+ "timezone": "America/New_York",
+ "jobs": [
+  {
+   "key": "2027-01-02_scholar-2026-11-20_instagram_reel",
+   "post_id": "scholar-2026-11-20",
+   "platform": "instagram",
+   "type": "reel",
+   "due": "2027-01-02T10:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · You are in the home of action",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/34985223bb2d7118253dc9496b4907420f323dc5/scholar/2026-11-20-ibn-baz-home-of-action/mishkah-scholar-2026-11-20.mp4"
+   ],
+   "caption": "Shaykh ʿAbd al-ʿAzīz ibn Bāz (may Allah have mercy on him) reminds that this life is the time for deeds: fear Allah, worship Him alone and make every deed sincerely for Him With Arabic and English subtitles.\n\nQuran: Al-Bayyinah 98:5 · Translation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nShaykh's words: translation of meaning by Mishkah\nAudio: binbaz.org.sa\nPhoto: Daniil Silantev / Unsplash\n\n#IbnBaz #Sincerity #Hereafter #Paradise #Islam",
+   "title": "",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2027-01-02_scholar-2026-11-20_facebook_reel",
+   "post_id": "scholar-2026-11-20",
+   "platform": "facebook",
+   "type": "reel",
+   "due": "2027-01-02T10:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · You are in the home of action",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/34985223bb2d7118253dc9496b4907420f323dc5/scholar/2026-11-20-ibn-baz-home-of-action/mishkah-scholar-2026-11-20.mp4"
+   ],
+   "caption": "Shaykh ʿAbd al-ʿAzīz ibn Bāz (may Allah have mercy on him) reminds that this life is the time for deeds: fear Allah, worship Him alone and make every deed sincerely for Him With Arabic and English subtitles.\n\nQuran: Al-Bayyinah 98:5 · Translation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nShaykh's words: translation of meaning by Mishkah\nAudio: binbaz.org.sa\nPhoto: Daniil Silantev / Unsplash\n\n#IbnBaz #Sincerity #Hereafter #Paradise #Islam",
+   "title": "Shaykh Ibn Bāz: You are in the home of action",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2027-01-02_scholar-2026-11-20_tiktok_video",
+   "post_id": "scholar-2026-11-20",
+   "platform": "tiktok",
+   "type": "video",
+   "due": "2027-01-02T18:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · You are in the home of action",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/34985223bb2d7118253dc9496b4907420f323dc5/scholar/2026-11-20-ibn-baz-home-of-action/mishkah-scholar-2026-11-20.mp4"
+   ],
+   "caption": "Shaykh Ibn Bāz: You are in the home of action. Audio: binbaz.org.sa. #IbnBaz #Sincerity #Hereafter #Paradise #Islam",
+   "title": "Shaykh Ibn Bāz: You are in the home of action",
+   "description": "",
+   "standby": true
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "v": 2,
+ "day": "2027-01-04",
+ "timezone": "America/New_York",
+ "jobs": [
+  {
+   "key": "2027-01-04_scholar-2026-11-21_instagram_reel",
+   "post_id": "scholar-2026-11-21",
+   "platform": "instagram",
+   "type": "reel",
+   "due": "2027-01-04T10:00:00-05:00",
+   "label": "Shaykh Ibn ʿUthaymīn · Take account of yourself",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/34985223bb2d7118253dc9496b4907420f323dc5/scholar/2026-11-21-ibn-uthaymeen-take-account-of-yourself/mishkah-scholar-2026-11-21.mp4"
+   ],
+   "caption": "Shaykh Muḥammad ibn Ṣāliḥ al-ʿUthaymīn (may Allah have mercy on him) answers a listener: what does it mean for a Muslim to take account of himself? With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binothaimeen.net (Nur ʿala ad-Darb)\nPhoto: Dan Otis / Unsplash\n\n#IbnUthaymeen #SelfAccounting #Reflection #Islam",
+   "title": "",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2027-01-04_scholar-2026-11-21_facebook_reel",
+   "post_id": "scholar-2026-11-21",
+   "platform": "facebook",
+   "type": "reel",
+   "due": "2027-01-04T10:00:00-05:00",
+   "label": "Shaykh Ibn ʿUthaymīn · Take account of yourself",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/34985223bb2d7118253dc9496b4907420f323dc5/scholar/2026-11-21-ibn-uthaymeen-take-account-of-yourself/mishkah-scholar-2026-11-21.mp4"
+   ],
+   "caption": "Shaykh Muḥammad ibn Ṣāliḥ al-ʿUthaymīn (may Allah have mercy on him) answers a listener: what does it mean for a Muslim to take account of himself? With Arabic and English subtitles.\n\nShaykh's words: translation of meaning by Mishkah\nAudio: binothaimeen.net (Nur ʿala ad-Darb)\nPhoto: Dan Otis / Unsplash\n\n#IbnUthaymeen #SelfAccounting #Reflection #Islam",
+   "title": "Shaykh Ibn ʿUthaymīn: Take account of yourself",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2027-01-04_scholar-2026-11-21_tiktok_video",
+   "post_id": "scholar-2026-11-21",
+   "platform": "tiktok",
+   "type": "video",
+   "due": "2027-01-04T18:00:00-05:00",
+   "label": "Shaykh Ibn ʿUthaymīn · Take account of yourself",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/34985223bb2d7118253dc9496b4907420f323dc5/scholar/2026-11-21-ibn-uthaymeen-take-account-of-yourself/mishkah-scholar-2026-11-21.mp4"
+   ],
+   "caption": "Shaykh Ibn ʿUthaymīn: Take account of yourself. Audio: binothaimeen.net. #IbnUthaymeen #SelfAccounting #Reflection #Islam",
+   "title": "Shaykh Ibn ʿUthaymīn: Take account of yourself",
+   "description": "",
+   "standby": true
+  }
+ ]
+}
