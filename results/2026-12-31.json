@@ -14,11 +14,13 @@
     "sent_due": "2026-12-31T15:00:00.000Z",
     "sent_mode": "customScheduled"
    },
+   "published_at": "2026-12-31T15:02:56.047Z",
    "retryable": null,
    "scheduled_for": "2026-12-31T10:00:00-05:00",
-   "stage": "sent",
-   "state": "scheduled",
-   "updated": "2026-12-31T03:51:46.901691Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2026-12-31T19:04:41.317503Z",
+   "url": "https://www.facebook.com/reel/1677365480543887/"
   },
   "2026-12-31_scholar-2026-11-19_instagram_reel": {
    "attempts": 1,
