@@ -1,0 +1,58 @@
+{
+ "v": 2,
+ "day": "2027-01-06",
+ "timezone": "America/New_York",
+ "jobs": [
+  {
+   "key": "2027-01-06_scholar-2026-11-22_instagram_reel",
+   "post_id": "scholar-2026-11-22",
+   "platform": "instagram",
+   "type": "reel",
+   "due": "2027-01-06T10:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · When your chest feels tight",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/7e3349de0744b80e50df7c233fa46df49897724a/scholar/2026-11-22-ibn-baz-when-your-chest-feels-tight/mishkah-scholar-2026-11-22.mp4"
+   ],
+   "caption": "Shaykh ʿAbd al-ʿAzīz ibn Bāz (may Allah have mercy on him) answers a listener: what should a person do when his chest feels tight? With Arabic and English subtitles.\n\nQuran: Ar-Ra‘d 13:28, end of the ayah · Translation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nShaykh's words: translation of meaning by Mishkah\nAudio: binbaz.org.sa (Nur ʿala ad-Darb)\nPhoto: Micah & Sammie Chaffin / Unsplash\n\n#IbnBaz #Anxiety #RememberAllah #Quran #Islam",
+   "title": "",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2027-01-06_scholar-2026-11-22_facebook_reel",
+   "post_id": "scholar-2026-11-22",
+   "platform": "facebook",
+   "type": "reel",
+   "due": "2027-01-06T10:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · When your chest feels tight",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/7e3349de0744b80e50df7c233fa46df49897724a/scholar/2026-11-22-ibn-baz-when-your-chest-feels-tight/mishkah-scholar-2026-11-22.mp4"
+   ],
+   "caption": "Shaykh ʿAbd al-ʿAzīz ibn Bāz (may Allah have mercy on him) answers a listener: what should a person do when his chest feels tight? With Arabic and English subtitles.\n\nQuran: Ar-Ra‘d 13:28, end of the ayah · Translation: Saheeh International (Noor International Center), via QuranEnc.com v1.1.2.\nShaykh's words: translation of meaning by Mishkah\nAudio: binbaz.org.sa (Nur ʿala ad-Darb)\nPhoto: Micah & Sammie Chaffin / Unsplash\n\n#IbnBaz #Anxiety #RememberAllah #Quran #Islam",
+   "title": "Shaykh Ibn Bāz: When your chest feels tight",
+   "description": "",
+   "standby": true
+  },
+  {
+   "key": "2027-01-06_scholar-2026-11-22_tiktok_video",
+   "post_id": "scholar-2026-11-22",
+   "platform": "tiktok",
+   "type": "video",
+   "due": "2027-01-06T18:00:00-05:00",
+   "label": "Shaykh Ibn Bāz · When your chest feels tight",
+   "repost": true,
+   "repost_reason": "24-hour rule (standby)",
+   "media": [
+    "https://raw.githubusercontent.com/mishkahdawah/mishkah-media/7e3349de0744b80e50df7c233fa46df49897724a/scholar/2026-11-22-ibn-baz-when-your-chest-feels-tight/mishkah-scholar-2026-11-22.mp4"
+   ],
+   "caption": "Shaykh Ibn Bāz: When your chest feels tight. Audio: binbaz.org.sa. #IbnBaz #Anxiety #RememberAllah #Quran #Islam",
+   "title": "Shaykh Ibn Bāz: When your chest feels tight",
+   "description": "",
+   "standby": true
+  }
+ ]
+}
