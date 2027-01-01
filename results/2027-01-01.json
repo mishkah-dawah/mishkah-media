@@ -14,11 +14,13 @@
     "sent_due": "2027-01-01T15:00:00.000Z",
     "sent_mode": "customScheduled"
    },
+   "published_at": "2027-01-01T15:02:01.403Z",
    "retryable": null,
    "scheduled_for": "2027-01-01T10:00:00-05:00",
-   "stage": "sent",
-   "state": "scheduled",
-   "updated": "2027-01-01T07:11:53.792037Z"
+   "stage": "done",
+   "state": "published",
+   "updated": "2027-01-01T15:51:41.171850Z",
+   "url": "https://www.facebook.com/reel/29894114636874460/"
   },
   "2027-01-01_2026-11-13_instagram_reel": {
    "attempts": 1,
